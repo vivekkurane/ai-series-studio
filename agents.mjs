@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 // The 12 agents from the reel, adapted to Bitsnlogic (YouTube Shorts, code-drawn "box world" videos).
 // Each agent reads/writes the shared JSON store, so any step can be re-run on its own.
 import { readFileSync, existsSync, writeFileSync, statSync, mkdirSync, readdirSync, copyFileSync } from "node:fs";
@@ -71,7 +72,7 @@ async function researchBrowser(s) {
       outliers: { type: "array", items: { type: "object", required: ["title", "url", "channel", "views", "channelNormal"], properties: {
         title: { type: "string", description: "exact title as shown, nothing added" }, url: { type: "string" }, channel: { type: "string" }, views: { type: "integer" },
         channelNormal: { type: "integer", description: "median views of that channel's recent Shorts" },
-        onTopic: { type: "boolean", description: "true only if the topic fits our niche (a tech/everyday-object 'why/how' explainer); false for vlogs, gadget unboxings, prayers, memes" },
+        onTopic: { type: "boolean", description: "true only if the topic fits our niche (songs, music trends, movies, AI); false for giveaways, vlogs, prayers, ads, spam" },
         note: { type: "string", description: "your remarks, e.g. why it worked; never put remarks in title" } } } },
       channelsChecked: { type: "array", items: { type: "object", required: ["handle", "shortsSeen", "median"], properties: { handle: { type: "string" }, shortsSeen: { type: "integer" }, median: { type: "integer" } } } },
       discovered: { type: "array", items: { type: "object", required: ["handle", "why"], properties: { handle: { type: "string" }, why: { type: "string" } } } } } } });
@@ -174,40 +175,36 @@ export function style(s) {
 
 // 7. VIDEO: register the episode, then Claude Code builds it in tech-shorts exactly like e01-e40
 export async function video(s) {
+  // Fail early and clearly if the companion engine is not installed (it only has src/scripts.json otherwise).
+  if (!existsSync(join(P(), "scripts/sheet.mjs")) || !existsSync(join(P(), "scripts/make-voice.mjs"))) {
+    throw new Error(`tech-shorts engine not found at ${P()} (expected scripts/sheet.mjs and scripts/make-voice.mjs). Copy the engine there, then rerun.`);
+  }
   const S = readJSON(scriptsPath(), {});
   if (!s.episode) {
-    const n = Math.max(...Object.keys(S).map((k) => +k.slice(1))) + 1;
+    const nums = Object.keys(S).map((k) => +k.slice(1)).filter(Number.isFinite); const n = nums.length ? Math.max(...nums) + 1 : 1;
     s.episode = "e" + String(n).padStart(2, "0");
   }
   S[s.episode] = { slug: s.script.slug, title: s.script.title, lines: s.script.lines };
   writeJSON(scriptsPath(), S);
   s.note(`video: ${s.episode} added to tech-shorts/src/scripts.json, building (this takes a while)...`);
   const flags = Object.keys(s.style.flags).length ? `Set these EpisodeDef flags: ${JSON.stringify(s.style.flags)}.` : "No experiment flags.";
-  await work(`Build episode ${s.episode} ("${s.script.title}") end to end, following HOW-THE-VIDEOS-ARE-MADE.txt exactly (read Part A first, and read two recent episodes such as src/ep/e39.tsx and src/ep/e40.tsx for the current style).
-The script is already in src/scripts.json under ${s.episode}. Do NOT change its words.
-Steps: 1) check odd words with phonemizer; 2) node scripts/make-voice.mjs ${s.episode} (VOICE=${cfg().video.voice}); 3) add a MOODS entry for ${s.episode} in scripts/make-audio.mjs with a new seed, then node scripts/make-audio.mjs; 4) write src/ep/${s.episode}.tsx with one scene per line synced to words with at("word"), show the main prop from t=0.05, keep art above y~1380; ${flags} 5) register it in src/ep/index.ts; 6) npx tsc --noEmit must be clean; 7) node scripts/sheet.mjs ${s.episode} 36, open out/review/${s.episode}.jpg and fix any empty, overlapping, cut-off or unreadable scene, repeat until clean.
-Do not render the final MP4. Finish with one line: DONE ${s.episode}.`, { cwd: P(), tools: "Read,Edit,Write,Glob,Grep,Bash(node:*),Bash(npx tsc:*),Bash(npx remotion:*)" });
-  s.note(`video: ${s.episode} built`);
+  // Render with the tech-shorts engine: voice, scenes, MP4, cover and contact sheet.
+  const { render } = await import(pathToFileURL(join(P(), "scripts/render.mjs")).href);
+  const r = await render(s.episode);
+  s.videoFile = r.videoFile;
+  s.coverFile = r.coverFile;
+  s.save();
+  s.note(`video: ${s.episode} rendered, ${(statSync(s.videoFile).size / 1e6).toFixed(1)} MB`);
 }
 
-// 8. FRAME CHECK: a second, fresh pair of eyes on the contact sheet before rendering
+// 8. FRAME CHECK: rebuild and confirm the contact sheet (automatic check only; no AI visual review)
 export async function framecheck(s) {
-  for (let round = 0; !s.frameChecked && round < cfg().video.maxFixRounds; round++) {
-    execFileSync("node", ["scripts/sheet.mjs", s.episode, "36"], { cwd: P(), stdio: "ignore" });
-    const verdict = await work(`You are the frame checker. Open out/review/${s.episode}.jpg (a contact sheet of video ${s.episode}) and src/scripts.json (${s.episode}).
-Look for: an empty or near-empty scene, text cut off or overlapping, captions covered by art (art must stay above y~1380), a scene that does not match its line, broken or glitchy shapes, unreadable small text.
-If you find problems, fix them in src/ep/${s.episode}.tsx, run npx tsc --noEmit, and answer FIXED: <what>. If it is clean answer CLEAN.`, { cwd: P(), tools: "Read,Edit,Glob,Grep,Bash(node:*),Bash(npx tsc:*)" });
-    s.note(`framecheck round ${round + 1}: ${verdict.slice(0, 200)}`);
-    if (/CLEAN/.test(verdict) && !/FIXED/.test(verdict)) break;
+  if (!s.frameChecked) {
+    execFileSync("node", ["scripts/sheet.mjs", s.episode], { cwd: P(), stdio: "ignore" });
+    if (!existsSync(join(P(), "out", s.episode, "review.jpg"))) throw new Error("contact sheet was not written");
+    s.frameChecked = true; s.save();
+    s.note("framecheck: contact sheet rebuilt");
   }
-  s.frameChecked = true; s.save(); // a resumed run goes straight to rendering
-  // Render, retrying once: Remotion's temp audio-mixing folder occasionally vanishes on Windows.
-  for (let attempt = 1; ; attempt++) {
-    try { execFileSync("node", ["scripts/render.mjs", s.episode], { cwd: P(), stdio: "inherit" }); break; }
-    catch (e) { if (attempt >= 2) throw e; s.note("render failed, retrying once..."); }
-  }
-  s.videoFile = join(P(), "out", `${s.episode}-${s.script.slug}.mp4`);
-  s.note(`render: ${s.videoFile} (${(statSync(s.videoFile).size / 1e6).toFixed(1)} MB)`);
 }
 
 // 9. COVER + CAPTION: title, description, tags, pinned comment, best frame as cover
@@ -218,13 +215,6 @@ export async function cover(s) {
     schema: { type: "object", required: ["title", "description", "tags", "coverLine", "pinnedComment"], properties: { title: { type: "string" }, description: { type: "string" },
       tags: { type: "array", items: { type: "string" } }, coverLine: { type: "integer" }, pinnedComment: { type: "string" } } } });
   s.meta = r;
-  try {
-    const tm = readJSON(join(P(), "src/timing", s.episode + ".json"));
-    const ln = tm.lines[Math.min(r.coverLine, tm.lines.length - 1)];
-    const frame = Math.round(((ln.s + ln.e) / 2) * 60);
-    s.coverFile = join(P(), "out", `${s.episode}-cover.jpg`);
-    execFileSync("node", ["node_modules/@remotion/cli/remotion-cli.js", "still", "src/index.ts", `${s.episode}-${s.script.slug}`, s.coverFile, `--frame=${frame}`, "--log=error"], { cwd: P(), stdio: "ignore" });
-  } catch (e) { s.note("cover: still failed (" + e.message.slice(0, 80) + "), continuing without"); }
   s.note(`cover+caption: "${r.title}"`);
 }
 
@@ -233,7 +223,7 @@ export async function approval(s) {
   if (!cfg().publish.requireApproval) return (s.approved = true);
   if (!s.asked) {
     await tg.askApproval(s.episode, { video: s.videoFile, cover: s.coverFile,
-      text: `Today's Short is ready: ${s.meta.title}\nPosts at ${cfg().publish.postTime}. Approve?\n\nHook: ${s.script.lines[0]}\nFact check: ${s.factcheck && !s.factcheck.flags.some((f) => f.severity === "major") ? `passed (${s.factcheck.sources.length} sources)` : "see log"}` });
+      text: `Video is ready: ${s.meta.title}\nNext slot: ${new Date(nextPostTime()).toLocaleString()}. Approve?\n\nHook: ${s.script.lines[0]}\nFact check: ${s.factcheck && !s.factcheck.flags.some((f) => f.severity === "major") ? `passed (${s.factcheck.sources.length} sources)` : "see log"}` });
     s.asked = true; s.save();
   }
   const v = await tg.checkApproval(s.episode);
@@ -242,17 +232,30 @@ export async function approval(s) {
   else s.note("approval: still waiting");
 }
 
-// 11. PUBLISH: scheduled upload at postTime (YouTube publishes it for us, no 7pm job needed)
-// One video per day: the first free day after the last scheduled one, never before publish.notBefore.
+// 11. PUBLISH: scheduled upload at the next free slot (YouTube publishes it for us, no extra job needed)
+// Slots = publish.postTimes (e.g. ["07:30","09:00","18:00"], local time), one video per slot.
+// Each video takes the earliest slot that is at least 30 min away, not before publish.notBefore,
+// and not already used by a posted video.
+export function postTimes() {
+  const p = cfg().publish;
+  const list = p.postTimes?.length ? p.postTimes : [p.postTime || "18:00"];
+  return [...new Set(list)].map((t) => t.split(":").map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
 export function nextPostTime() {
-  const [h, m] = cfg().publish.postTime.split(":").map(Number), d = new Date();
-  d.setHours(h, m, 0, 0);
-  if (d - Date.now() < 30 * 60000) d.setDate(d.getDate() + 1);
-  const nb = cfg().publish.notBefore;
-  if (nb) { const x = new Date(nb + "T00:00:00"); x.setHours(h, m, 0, 0); if (x > d) d.setTime(x); }
-  const taken = new Set(posted.get().map((p) => new Date(p.postAt).toDateString()));
-  while (taken.has(d.toDateString())) d.setDate(d.getDate() + 1);
-  return d.toISOString();
+  const slots = postTimes(), nb = cfg().publish.notBefore;
+  const taken = new Set(posted.get().map((p) => new Date(p.postAt).getTime()));
+  const earliest = Date.now() + 30 * 60000;
+  // start on the later of today and notBefore (local midnight)
+  const day = new Date(); day.setHours(0, 0, 0, 0);
+  if (nb) { const n = new Date(nb + "T00:00:00"); if (n > day) day.setTime(n.getTime()); }
+  for (let i = 0; i < 3650; i++) {
+    for (const [h, m] of slots) {
+      const t = new Date(day); t.setHours(h, m, 0, 0);
+      if (t.getTime() >= earliest && !taken.has(t.getTime())) return t.toISOString();
+    }
+    day.setDate(day.getDate() + 1);
+  }
+  throw new Error("no free publish slot found in the next 10 years");
 }
 export async function publish(s) {
   const at = nextPostTime();
@@ -350,9 +353,10 @@ export function seed() {
   const map = contentMap.get();
   const S = readJSON(scriptsPath(), {});
   for (const [ep, v] of Object.entries(S)) if (!map.some((m) => m.episode === ep)) map.push({ topic: v.title, status: "made", episode: ep });
-  const proven = [["How touchscreens know where you touched", "14M views"], ["How barcodes actually work", "10M"], ["The year 2038 problem", "8.3M"],
+  // The original author's tech-explainer topics are only used if research.seedProven is true (off for this channel).
+  const proven = cfg().research.seedProven ? [["How touchscreens know where you touched", "14M views"], ["How barcodes actually work", "10M"], ["The year 2038 problem", "8.3M"],
     ["Undersea internet cables", "8.3M"], ["How vending machines check coins", "20M"], ["The illegal prime number", "11M"], ["What a USB killer does", "27M"],
-    ["How 3D glasses work", "15M"], ["Hidden iPhone features", "34M"]];
+    ["How 3D glasses work", "15M"], ["Hidden iPhone features", "34M"]] : [];
   for (const [t, p] of proven) if (!map.some((m) => m.topic === t)) map.push({ topic: t, status: "proven", proof: p + " views on a Short" });
   contentMap.set(map);
   console.log(`content map: ${map.length} topics (${map.filter((m) => m.status === "made").length} made, ${map.filter((m) => m.status === "proven").length} proven)`);

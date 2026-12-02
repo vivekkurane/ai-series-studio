@@ -1,0 +1,14 @@
+{
+  "name": "tech-shorts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "voice": "node scripts/make-voice.mjs",
+    "render": "node scripts/render.mjs",
+    "sheet": "node scripts/sheet.mjs"
+  },
+  "dependencies": {
+    "node-edge-tts": "^1.2.12",
+    "sharp": "^0.35.6"
+  }
+}

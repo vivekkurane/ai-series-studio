@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Series Studio (mockup)</title>
+<style>
+  :root { --bg:#0b1f1d; --panel:#12302c; --panel2:#174039; --line:#24544c; --ink:#e8f5f2; --mute:#8fb9b1; --teal:#2dd4bf; --amber:#fbbf24; --red:#f87171; --ok:#34d399; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, "Segoe UI", "Nirmala UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:16px; padding:14px 22px; border-bottom:1px solid var(--line); background:var(--panel); }
+  .brand { font-weight:700; font-size:17px; } .brand span { color:var(--teal); }
+  .chips { display:flex; gap:8px; margin-left:auto; flex-wrap:wrap; }
+  .chip { padding:4px 10px; border-radius:999px; background:var(--panel2); border:1px solid var(--line); font-size:12px; }
+  .chip.ok::before { content:"● "; color:var(--ok); } .chip.off::before { content:"● "; color:var(--red); }
+  main { display:grid; grid-template-columns: 1.25fr 1fr; gap:16px; padding:16px 22px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .card h3 { margin:0 0 10px; font-size:14px; letter-spacing:.02em; color:var(--mute); text-transform:uppercase; }
+  .episode { display:flex; gap:16px; }
+  .thumb { width:150px; height:266px; border-radius:12px; background:linear-gradient(160deg,#0f766e,#1e3a8a); display:flex; align-items:flex-end; justify-content:center; padding:12px; font-size:12px; color:#fff; flex:none; }
+  .title { font-size:18px; font-weight:700; margin:0 0 6px; }
+  .meta { color:var(--mute); font-size:13px; margin-bottom:12px; }
+  .steps { display:grid; gap:6px; }
+  .step { display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:8px; background:var(--panel2); }
+  .step .dot { width:10px; height:10px; border-radius:50%; background:var(--line); flex:none; }
+  .step.done .dot { background:var(--ok); } .step.now .dot { background:var(--amber); box-shadow:0 0 0 4px rgba(251,191,36,.2); } .step.fail .dot { background:var(--red); }
+  .step small { margin-left:auto; color:var(--mute); }
+  .actions { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+  button { font:inherit; padding:9px 14px; border-radius:10px; border:1px solid var(--line); background:var(--panel2); color:var(--ink); cursor:pointer; }
+  button.primary { background:var(--teal); color:#042f2e; border-color:var(--teal); font-weight:700; }
+  button.danger { border-color:var(--red); color:#fecaca; }
+  .queue-item { display:flex; gap:12px; padding:10px; border-radius:10px; background:var(--panel2); margin-bottom:10px; align-items:center; }
+  .queue-item .mini { width:52px; height:92px; border-radius:8px; background:linear-gradient(160deg,#155e75,#1e3a8a); flex:none; }
+  .queue-item b { display:block; } .queue-item small { color:var(--mute); }
+  .badge { font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(251,191,36,.15); color:var(--amber); border:1px solid rgba(251,191,36,.4); }
+  .slots { display:grid; grid-template-columns: repeat(3,1fr); gap:10px; }
+  .slot { background:var(--panel2); border-radius:10px; padding:10px; text-align:center; }
+  .slot .t { font-size:18px; font-weight:700; color:var(--teal); } .slot small { color:var(--mute); }
+  .slot.taken { border:1px solid var(--line); opacity:.8; } .slot.next { border:1px solid var(--teal); }
+  .stats { display:grid; grid-template-columns: repeat(3,1fr); gap:10px; }
+  .stat { background:var(--panel2); border-radius:10px; padding:12px; }
+  .stat b { display:block; font-size:22px; } .stat small { color:var(--mute); }
+  .wide { grid-column: 1 / -1; }
+  table { width:100%; border-collapse:collapse; font-size:13px; } th,td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); } th { color:var(--mute); font-weight:600; }
+  @media (max-width: 860px) { main { grid-template-columns:1fr; } .episode { flex-direction:column; } .thumb { width:100%; height:200px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">AI <span>Series</span> Studio</div>
+  <div class="chips">
+    <span class="chip ok">YouTube API</span>
+    <span class="chip ok">YouTube login · AI-Series</span>
+    <span class="chip off">Telegram not set</span>
+    <span class="chip ok">Claude key</span>
+    <span class="chip">Next run: paused</span>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h3>Today's episode · e02</h3>
+    <div class="episode">
+      <div class="thumb">Sheru Bhai Station</div>
+      <div style="flex:1">
+        <p class="title">Sheru Bhai AI Video Kaise Banaye? Railway Station scene</p>
+        <div class="meta">Hindi · 16 scenes · 1:50 · 1080×1920 · Waiting for your approval</div>
+        <div class="steps">
+          <div class="step done"><span class="dot"></span>Research<small>10 channels · 15 outliers</small></div>
+          <div class="step done"><span class="dot"></span>Script<small>Hindi, 206 words</small></div>
+          <div class="step fail"><span class="dot"></span>Fact-check<small>4 claims need a look</small></div>
+          <div class="step done"><span class="dot"></span>Video<small>rendered</small></div>
+          <div class="step done"><span class="dot"></span>Cover &amp; caption<small>done</small></div>
+          <div class="step now"><span class="dot"></span>Your approval<small>waiting</small></div>
+          <div class="step"><span class="dot"></span>Scheduled<small>next free slot</small></div>
+        </div>
+        <div class="actions">
+          <button class="primary">Approve &amp; schedule</button>
+          <button>Preview video</button>
+          <button>Request edit</button>
+          <button class="danger">Reject</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Approval queue</h3>
+    <div class="queue-item">
+      <div class="mini"></div>
+      <div style="flex:1"><b>e02 · Sheru Bhai Station</b><small>Fact-check: 4 flags · Hindi</small></div>
+      <span class="badge">Needs review</span>
+    </div>
+    <div class="queue-item">
+      <div class="mini"></div>
+      <div style="flex:1"><b>e01 · Gangnam quiz</b><small>Scheduled 2 Dec 18:00 · private</small></div>
+      <span class="badge" style="background:rgba(52,211,153,.15);color:#6ee7b7;border-color:rgba(52,211,153,.4)">Scheduled</span>
+    </div>
+    <p class="meta" style="margin:8px 0 0">Nothing goes public without approval.</p>
+  </section>
+
+  <section class="card">
+    <h3>Publishing slots (IST)</h3>
+    <div class="slots">
+      <div class="slot taken"><div class="t">07:30</div><small>2 Dec · free</small></div>
+      <div class="slot next"><div class="t">09:00</div><small>next free</small></div>
+      <div class="slot"><div class="t">18:00</div><small>e01 booked</small></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Last 7 days</h3>
+    <div class="stats">
+      <div class="stat"><b>1</b><small>published</small></div>
+      <div class="stat"><b>0</b><small>views yet</small></div>
+      <div class="stat"><b>1</b><small>awaiting approval</small></div>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h3>Recent episodes</h3>
+    <table>
+      <tr><th>Episode</th><th>Title</th><th>Status</th><th>Publish at</th></tr>
+      <tr><td>e01</td><td>5 Songs, 5 Steps</td><td>Scheduled (private)</td><td>2 Dec 18:00</td></tr>
+      <tr><td>e02</td><td>Sheru Bhai Railway Station</td><td>Awaiting approval</td><td>—</td></tr>
+    </table>
+  </section>
+</main>
+</body>
+</html>

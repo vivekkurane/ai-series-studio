@@ -7,7 +7,7 @@ HOW TO WORK
 - If YouTube shows a cookie or consent dialog, choose "Reject all" (or the most privacy-friendly option). Don't sign in to anything.
 - To read a page efficiently, use browser_evaluate to pull the text of the video tiles (title, views, link) instead of huge snapshots. Scroll (window.scrollBy) and evaluate again to load more tiles.
 - You MUST take ONE screenshot of each page you analyse with browser_take_screenshot (plain filename like "01-channel-name.png", no folder) so the creator can see what you saw.
-- Mark each outlier onTopic=false when it is not a tech or everyday-object "why/how" explainer (vlogs, unboxings, giveaways, prayers, memes). Keep titles exactly as shown and put any remarks in "note".
+- Mark each outlier onTopic=false when it is not about {{niche}} (for example: giveaways, personal vlogs, prayers, ads, or spam). Songs, music trends, trailers, movie news, and AI tools are on topic. Keep titles exactly as shown and put any remarks in "note".
 - Convert view text to numbers: "1.2M views" = 1200000, "845K" = 845000.
 
 STEP 0: OUR OWN CHANNEL. Open https://www.youtube.com/{{myChannel}}/shorts and record every Short you can see (title, views, URL) as ownShorts. Screenshot it as "00-our-channel.png".

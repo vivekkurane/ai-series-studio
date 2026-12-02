@@ -13,6 +13,7 @@ Rules (from our production guide):
 - Around line 9: the TWIST ("But here's the part everybody gets wrong.").
 - Then proof / consequence.
 - Last line is a half sentence that runs straight back into line 0 so the video loops.
+- LANGUAGE: Hindi in Devanagari script (हिंदी), natural spoken Hindi as people talk in India ("यह AI कैसे काम करता है? एक सेकंड रुको।"). Write the words in Devanagari; English tool and brand names may stay in Roman letters (AI, YouTube, ChatGPT). Keep song titles and movie names exactly as the official title. Never use Urdu script.
 - Simple spoken words, talk to "you", concrete numbers, sound words ("Clunk." "Nope.").
 - Never claim more than a source says. Use "researchers found", "the main suspect".
 - Markup: [spoken|SHOWN] when a word is said differently than shown: [G P S|GPS], [nineteen eighty one|1981]. Write a lone letter A as [eigh|A].

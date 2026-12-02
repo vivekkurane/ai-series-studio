@@ -1,70 +1,115 @@
-# Bitsnlogic Content Agent
+# Setup guide: AI Series Studio
 
-This is the Instagram content agent from the reel, rebuilt for your YouTube Shorts channel.
-It runs every morning by itself. It finds outliers, writes and fact-checks a script, builds
-the video with your tech-shorts engine, checks the frames, writes the title, and asks you on
-your phone. When you approve, it schedules the upload. It also replies to comments, and three
-days later it judges the video and learns from it.
+About 30 minutes, once. For an overview, see [`README.md`](README.md).
 
-## The flow (same as the reel)
+## 1. Install
 
-| # | Agent | What it does | Needs |
-|---|-------|--------------|-------|
-| 1 | Research | Claude opens YouTube in its own Chrome window, reads the Shorts tabs and searches off the screen, and keeps the outliers (views ≥ 3× that channel's normal). It also discovers new channels to watch. Screenshots show up on the dashboard | nothing (Chrome) |
-| 2 | Hook | Works out how each outlier starts and saves a reusable hook to `data/hook-bank.json` | – |
-| 3 | Strategy | Looks at the content map, lessons and outliers, then picks today's topic (proven but not made yet) | – |
-| 4 | Script | Writes a 12-16 line loop script around a hook that already won, following your production guide | – |
-| 5 | Fact check | Web-searches every claim. A major flag sends the script back for a rewrite (up to 2 times) | – |
-| 6 | Style | Rotates box-world, neon and chapters so the analytics can compare looks | – |
-| 7 | Video | Claude Code builds `eNN` in tech-shorts: voice, music, scenes, contact sheet | – |
-| 8 | Frame check | A fresh Claude looks at the contact sheet, fixes broken scenes, then renders the MP4 | – |
-| 9 | Cover + caption | Title, description, tags, pinned comment, and a cover still taken from the best line | – |
-| 10 | Approval | Sends you the video on Telegram with Approve / Edit. If you reply with an edit, it applies the edit and re-renders | Telegram (optional) |
-| 11 | Publish | Uploads to YouTube scheduled for `postTime`. YouTube makes it public at that time | YouTube login |
-| 12 | Reply | Drafts (or posts) replies in your voice. A comment with the keyword gets the guide link | YouTube login |
-| 13 | Analytics | Checks each video after 3 days: views, shares, likes, subs gained, compared with your normal | YouTube login |
-| 14 | Lesson / Remix | A hit gets 3 new hooks and is queued for a remake. A flop gets one lesson in `data/lessons.json`, which every later script must obey | – |
+You need Windows, Node.js 20 or newer, Google Chrome, and the Claude Code CLI signed in.
 
-## Setup (about 20 minutes, one time)
+Check ffmpeg is installed and on your PATH:
 
-1. **Claude + browser**: nothing to do. The research agent uses your installed Google Chrome through Playwright (`npm install` already done). The agents use the Claude Code CLI you're already signed in to.
-2. **YouTube**: go to https://console.cloud.google.com, create a project, then:
-   - enable **YouTube Data API v3** and **YouTube Analytics API**
-   - Credentials → **API key**, which goes into `.env` as `YT_API_KEY`
-   - OAuth consent screen: External, add yourself as a **test user**
-   - Credentials → **OAuth client ID → Desktop app**, which gives `YT_CLIENT_ID` and `YT_CLIENT_SECRET`
-   - then run `node agent.mjs login` and sign in with the Bitsnlogic account
-3. **Telegram (optional)**: message @BotFather, send `/newbot`, and put the token in `.env`.
-   Send your bot any message, then run `node agent.mjs telegram-id` and put the ID in `.env`.
-   Without Telegram, approve with `node agent.mjs approve e41`.
-4. **Niche channels (optional)**: `config.json` → `research.channels` for channels it should always check, and `research.searches` for what it searches. Channels it discovers go into `data/discovered-channels.json`. Set `"keep": false` on one to drop it. Set `research.showBrowser: true` to watch it browse.
-5. **Schedule**: `node agent.mjs schedule` adds two Windows tasks: the daily run at 06:00 and a tick every 30 minutes. The PC has to be on (or asleep with wake timers allowed).
-
-## Commands
-
-```
-node agent.mjs dashboard     live node-graph view at http://127.0.0.1:4777 (click any node)
-node agent.mjs status        what's connected, last run log
-node agent.mjs plan          research → fact-checked script only (cheap, ~$0.20)
-node agent.mjs run           full pipeline (resumes if a step failed)
-node agent.mjs step video    re-run one agent on today's run
-node agent.mjs approve e41   approve without Telegram
-node agent.mjs tick          publish if approved + replies + analytics
+```powershell
+ffmpeg -version
+ffprobe -version
 ```
 
-All state lives in `data/`: the hook bank, content map, lessons, posted list, one file per daily run, and reply drafts.
-All prompts are in `prompts/*.md`, so you can edit them without touching code.
+Then install the packages (the engine has its own):
 
-## Important limits (read before relying on it)
+```powershell
+npm install
+cd tech-shorts
+npm install
+cd ..
+copy .env.example .env
+```
 
-- **YouTube API uploads from an unverified Google project are locked to Private.** Until your
-  project passes Google's API audit (a free form, takes a few weeks), the agent can upload, but
-  you have to switch each video to Public or Scheduled in Studio yourself. Request the audit at
-  https://support.google.com/youtube/contact/yt_api_form
-- **Instagram Reels** need an Instagram Business/Creator account linked to a Facebook Page, plus
-  a Meta app (Graph API `content_publish`). Instagram also needs the video at a public URL.
-  This isn't built yet.
-- **TikTok** Content Posting API: until the app passes TikTok's audit, posts are private only. This isn't built yet.
-- **YouTube has no DMs**, so "DM the guide to everyone who comments" becomes a reply that contains the guide link.
-- The video agent takes about 20-40 minutes and uses the most Claude usage (Opus). The text agents use Sonnet and cost cents.
-- Replies are **drafted, not posted**, until you set `reply.autoPost: true`.
+## 2. Google Cloud (YouTube)
+
+1. Go to https://console.cloud.google.com and create a project.
+2. **APIs and Services, Library:** enable **YouTube Data API v3** and **YouTube Analytics API**.
+3. **Credentials, Create credentials, API key.** Put it in `.env` as `YT_API_KEY`.
+4. **Consent screen:** choose External. Use a neutral app name with no Google or YouTube product names, or Google will reject it. Under **Audience**, set the status to **Testing** and add the Google account that owns your channel as a **test user**.
+5. **Credentials, Create credentials, OAuth client ID, Desktop app.** Put the values in `.env` as `YT_CLIENT_ID` and `YT_CLIENT_SECRET`.
+
+## 3. Sign in (and check the channel)
+
+```powershell
+node agent.mjs login
+```
+
+Sign in with the account that owns your channel. If the account manages more than one channel, make sure the one you want is the account's default: uploads go to the channel the login resolves to. Then check it:
+
+```powershell
+node agent.mjs dashboard
+```
+
+Open http://127.0.0.1:4777. The **Channel check** card must say "Uploads go to the right channel." If it shows a mismatch, delete `data/youtube-token.json` and sign in again with the right account.
+
+## 4. Configure the channel
+
+Edit `config.json`:
+
+- `channel` and `myChannel` (your `@handle`)
+- `niche` and `audience`
+- `research.searches` and, if you want, `research.channels`
+- `publish.postTimes` (local publish slots) and `publish.notBefore`
+- `schedule.runTimes` (when new videos start)
+
+Prompts for tone and language are in `prompts/`. The scripts are written in Hindi (Devanagari); change `prompts/script.md` to switch language, and `video.voice` to a matching voice.
+
+## 5. Claude
+
+By default the agents use your signed-in Claude Code login. To use an API key instead, set `ANTHROPIC_API_KEY` in `.env` (create it at https://console.anthropic.com and make sure billing has credit). Never paste the key in chat or commit it.
+
+## 6. Telegram (optional)
+
+1. Message @BotFather, send `/newbot`, and put the token in `.env` as `TELEGRAM_BOT_TOKEN`.
+2. Send your bot any message, then run `node agent.mjs telegram-id` and put the number in `.env` as `TELEGRAM_CHAT_ID`.
+
+Without Telegram, approve videos in the studio (Approvals page) or with `node agent.mjs approve e01`.
+
+## 7. Try it
+
+```powershell
+node agent.mjs plan
+```
+
+This does research, a Hindi script and a fact-check, with no video. It costs a small amount of Claude credit. Then make a whole video:
+
+```powershell
+node agent.mjs run --new
+```
+
+The run stops at approval. Open the studio, preview the video, and approve it if you're happy. Then publish it:
+
+```powershell
+node agent.mjs tick
+```
+
+The video is uploaded as **private**, scheduled for the next free slot. Your first uploads from an unaudited Google project stay private; see the limits below.
+
+## 8. Schedule (optional)
+
+```powershell
+node agent.mjs schedule
+```
+
+This registers Windows tasks: a new video at each time in `schedule.runTimes`, and a `tick` every 30 minutes. Remove them with `schtasks /Delete /TN "Bitsnlogic Agent Run 1" /F` (and Run 2, Run 3, Tick). Turn them off while you are testing, since every run spends credit.
+
+## Where things are saved
+
+| What | Where |
+|------|-------|
+| Videos, covers, contact sheets, voice | `tech-shorts/out/<episode>/` |
+| Runs, hook bank, lessons, posted videos | `data/` |
+| Approvals | `data/approvals/<episode>.txt` |
+| Reply drafts | `data/reply-drafts.json` |
+| YouTube login | `data/youtube-token.json` |
+
+## Limits
+
+- Uploads from an unverified Google project are **locked to private** until you pass Google's free [API audit](https://support.google.com/youtube/contact/yt_api_form). Until then, switch each video to Public or Scheduled in YouTube Studio.
+- YouTube has no DMs, so keyword replies are public replies with your guide link.
+- Replies are drafted, not posted, until `reply.autoPost` is `true`.
+- Only YouTube is supported.
+- The Hindi voice needs internet and can rate-limit.

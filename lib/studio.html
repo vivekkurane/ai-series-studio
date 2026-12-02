@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Series Studio</title>
+<style>
+:root{--bg:#0e0a1e;--side:#140f2b;--panel:#1b1538;--panel2:#241d47;--line:#352b63;--ink:#f7f5ff;--mute:#a79fd0;--accent:#ff9f1c;--accent2:#8b5cf6;--ok:#34d399;--warn:#fbbf24;--bad:#fb7185;--info:#60a5fa}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,"Segoe UI",sans-serif}
+a{color:var(--accent);text-decoration:none}
+.app{display:grid;grid-template-columns:230px 1fr;height:100%}
+aside{background:var(--side);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;margin:4px 6px 18px}
+.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-style:normal;color:#1a0f00}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--mute);cursor:pointer}
+.nav a:hover{background:var(--panel);color:var(--ink)}
+.nav a.on{background:linear-gradient(90deg,rgba(255,159,28,.18),rgba(139,92,246,.14));color:var(--ink);box-shadow:inset 3px 0 0 var(--accent)}
+.nav .n{margin-left:auto;font-size:12px;background:var(--panel2);border-radius:999px;padding:1px 8px;color:var(--mute)}
+.side-foot{margin-top:auto;font-size:12px;color:var(--mute);padding:10px 6px}
+main{display:flex;flex-direction:column;min-width:0;overflow:auto}
+.top{display:flex;align-items:center;gap:12px;padding:16px 26px;border-bottom:1px solid var(--line);background:rgba(20,15,43,.7);position:sticky;top:0;backdrop-filter:blur(6px);z-index:2}
+.top h1{margin:0;font-size:20px}
+.top .sub{color:var(--mute);font-size:13px}
+.chips{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
+.chip.ok{color:#a7f3d0;border-color:rgba(52,211,153,.4)} .chip.off{color:#fecdd3;border-color:rgba(251,113,133,.4)}
+.wrap{padding:22px 26px 40px;display:grid;gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.kpi{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi b{display:block;font-size:26px}.kpi span{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.kpi.k1 b{color:var(--accent)} .kpi.k2 b{color:var(--warn)} .kpi.k3 b{color:var(--info)} .kpi.k4 b{color:var(--ok)} .kpi.k5 b{color:#c4b5fd}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{margin:0 0 12px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:10px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--mute);cursor:pointer;font-size:13px}
+.tab.on{background:var(--accent);color:#1a0f00;border-color:var(--accent);font-weight:700}
+input[type=search]{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 12px;min-width:220px}
+button{font:inherit;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#1a0f00;border-color:var(--accent);font-weight:700}
+button.ghost{background:transparent}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+tr:hover td{background:rgba(139,92,246,.06)}
+.thumb{width:54px;height:96px;border-radius:8px;object-fit:cover;background:linear-gradient(160deg,#7c3aed,#f59e0b);display:block}
+.ttl{font-weight:700;max-width:380px}.ttl small{display:block;color:var(--mute);font-weight:400;margin-top:2px}
+.pill{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
+.s-awaiting{color:var(--warn);border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.1)}
+.s-approved{color:var(--info);border-color:rgba(96,165,250,.5);background:rgba(96,165,250,.1)}
+.s-scheduled{color:#c4b5fd;border-color:rgba(196,181,253,.5);background:rgba(139,92,246,.12)}
+.s-live{color:var(--ok);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1)}
+.s-created{color:var(--mute);border-color:var(--line);background:var(--panel2)}
+.s-backup{color:#94a3b8;border-color:var(--line);background:transparent}
+.muted{color:var(--mute)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.slot{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--panel2);margin-bottom:8px}
+.slot b{font-size:20px;color:var(--accent);min-width:64px}
+.log{font:12px/1.6 ui-monospace,Consolas,monospace;color:#d6d3f5;white-space:pre-wrap;max-height:420px;overflow:auto;background:#0b0820;border-radius:12px;padding:12px}
+.modal{position:fixed;inset:0;background:rgba(5,3,15,.75);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
+.modal.open{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;max-width:520px;width:100%}
+.modal video{width:100%;max-height:75vh;border-radius:12px;background:#000}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.attn{display:grid;gap:8px}
+.a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid}
+.a.bad{background:rgba(251,113,133,.1);border-color:rgba(251,113,133,.5);color:#fecdd3}
+.a.warn{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.5);color:#fde68a}
+.a.info{background:rgba(96,165,250,.08);border-color:rgba(96,165,250,.35);color:#bfdbfe}
+.a.ok{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.4);color:#a7f3d0}
+.a button{margin-left:auto;white-space:nowrap}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.st{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:var(--panel2)}
+.st.done{color:#a7f3d0;border-color:rgba(52,211,153,.5)}
+.st.run{color:#fde68a;border-color:rgba(251,191,36,.6)}
+.st.fail{color:#fecdd3;border-color:rgba(251,113,133,.6)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.page{display:none}.page.on{display:grid;gap:18px}
+@media(max-width:1000px){.app{grid-template-columns:1fr}aside{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo"><i>▶</i>AI Series Studio</div>
+    <nav class="nav">
+      <a data-p="overview" class="on">Overview</a>
+      <a data-p="library">Video library <span class="n" id="n-lib">0</span></a>
+      <a data-p="approvals">Approvals <span class="n" id="n-app">0</span></a>
+      <a data-p="schedule">Schedule</a>
+      <a data-p="logs">Activity log</a>
+      <a data-p="pipeline">Pipeline</a>
+    </nav>
+    <div class="side-foot" id="foot"></div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div><h1 id="title">Overview</h1><div class="sub" id="sub"></div></div>
+      <div class="chips" id="chips"></div>
+    </header>
+
+    <div class="wrap">
+      <!-- OVERVIEW -->
+      <section class="page on" id="p-overview">
+        <div class="attn" id="attention"></div>
+        <div class="grid2">
+          <div class="card" id="run-card"></div>
+          <div class="card" id="channel-card"></div>
+        </div>
+        <div class="kpis" id="kpis"></div>
+        <div class="grid2">
+          <div class="card"><h2>Latest videos</h2><div id="latest"></div></div>
+          <div class="card"><h2>Next publish slots</h2><div id="slots-mini"></div></div>
+        </div>
+      </section>
+
+      <!-- LIBRARY -->
+      <section class="page" id="p-library">
+        <div class="card">
+          <div class="toolbar">
+            <div class="tabs" id="filters"></div>
+            <input type="search" id="q" placeholder="Search title or episode">
+          </div>
+          <table>
+            <thead><tr><th></th><th>Video</th><th>Status</th><th>Length</th><th>Size</th><th>Created</th><th>Uploaded</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="empty" id="empty" style="display:none">No videos in this view.</div>
+        </div>
+      </section>
+
+      <!-- APPROVALS -->
+      <section class="page" id="p-approvals">
+        <div class="card">
+          <h2>Waiting for your approval</h2>
+          <div id="approval-list"></div>
+          <div class="toolbar" style="margin-top:12px">
+            <button onclick="cmd('tick')">Run publish check</button>
+            <span class="muted">Publishes approved videos to their next free slot. Videos stay private until YouTube's public time.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCHEDULE -->
+      <section class="page" id="p-schedule">
+        <div class="card"><h2>Publish slots (local time)</h2><div id="slots"></div></div>
+        <div class="card"><h2>Upcoming uploads</h2><div id="upcoming"></div></div>
+      </section>
+
+      <!-- PIPELINE (the node graph, embedded) -->
+      <section class="page" id="p-pipeline">
+        <div class="card" style="padding:0;overflow:hidden"><iframe src="/graph" title="Pipeline graph" style="width:100%;height:calc(100vh - 150px);border:0;background:var(--bg)"></iframe></div>
+      </section>
+
+      <!-- LOGS -->
+      <section class="page" id="p-logs">
+        <div class="card"><h2>Last run</h2><div class="log" id="log">Loading…</div></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="box">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <b id="m-title" style="flex:1"></b><button class="ghost" onclick="closeModal()">Close</button>
+    </div>
+    <video id="m-video" controls preload="metadata"></video>
+    <div id="m-actions" style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"></div>
+  </div>
+</div>
+
+<script>
+const LABEL = {awaiting:'Awaiting approval',approved:'Approved',scheduled:'Scheduled',live:'Live',created:'Created',backup:'Backup'};
+const FILTERS = [['all','All'],['awaiting','Awaiting'],['approved','Approved'],['scheduled','Scheduled'],['live','Live'],['created','Created'],['backup','Backup']];
+let lib = {videos:[],stats:{},postTimes:[]}, state = null, filter = 'all';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtDate = (t) => t ? new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '—';
+const fmtLen = (s) => s ? Math.floor(s/60)+':'+String(s%60).padStart(2,'0') : '—';
+const pill = (st) => `<span class="pill s-${st}">${LABEL[st]||st}</span>`;
+const media = (p) => '/media?p=' + encodeURIComponent(p);
+const thumb = (v) => v.cover ? `<img class="thumb" src="${media(v.cover)}" alt="">` : `<div class="thumb"></div>`;
+
+function show(p){
+  document.querySelectorAll('.nav a[data-p]').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
+  $('title').textContent = {overview:'Overview',library:'Video library',approvals:'Approvals',schedule:'Schedule',logs:'Activity log',pipeline:'Pipeline'}[p];
+  location.hash = p;
+}
+document.querySelectorAll('.nav a[data-p]').forEach(a=>a.onclick=()=>show(a.dataset.p));
+
+function renderFilters(){
+  $('filters').innerHTML = FILTERS.map(([k,l])=>`<span class="tab ${filter===k?'on':''}" data-f="${k}">${l}</span>`).join('');
+  $('filters').querySelectorAll('.tab').forEach(t=>t.onclick=()=>{filter=t.dataset.f;renderFilters();renderRows();});
+}
+
+function renderRows(){
+  const q = $('q').value.trim().toLowerCase();
+  const list = lib.videos.filter(v => (filter==='all' || v.status===filter) && (!q || (v.title+' '+v.episode).toLowerCase().includes(q)));
+  $('empty').style.display = list.length ? 'none' : 'block';
+  $('rows').innerHTML = list.map(v => `
+    <tr>
+      <td>${thumb(v)}</td>
+      <td class="ttl">${esc(v.title)}<small>${esc(v.episode)} · ${esc(v.id)}</small></td>
+      <td>${pill(v.status)}</td>
+      <td>${fmtLen(v.seconds)}</td>
+      <td>${v.sizeMB} MB</td>
+      <td>${fmtDate(v.createdAt)}</td>
+      <td>${v.youtubeUrl ? `<a href="${v.youtubeUrl}" target="_blank">Open on YouTube</a><div class="muted" style="font-size:12px">${v.status==='scheduled'?'goes public '+fmtDate(v.publishAt):''}</div>` : '<span class="muted">Not uploaded</span>'}</td>
+      <td style="white-space:nowrap">
+        <button onclick="preview('${esc(v.id)}')">Preview</button>
+        ${v.status==='awaiting' ? `<button class="primary" onclick="approve('${esc(v.episode)}')">Approve</button>` : ''}
+      </td>
+    </tr>`).join('');
+}
+
+function renderOverview(){
+  const s = lib.stats||{};
+  $('kpis').innerHTML = [
+    ['k1', s.created ?? 0, 'Videos created'],
+    ['k2', s.awaiting ?? 0, 'Awaiting approval'],
+    ['k3', s.scheduled ?? 0, 'Scheduled'],
+    ['k4', s.live ?? 0, 'Live'],
+    ['k5', (s.totalMB ?? 0)+' MB', 'Video storage'],
+  ].map(([c,v,l])=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('latest').innerHTML = lib.videos.filter(v=>v.status!=='backup').slice(0,5).map(v=>`
+    <div class="slot">${thumb(v)}<div style="flex:1;min-width:0"><b>${esc(v.title)}</b><div class="muted" style="font-size:12px">${esc(v.episode)} · ${fmtLen(v.seconds)} · ${fmtDate(v.createdAt)}</div></div>${pill(v.status)}</div>`).join('') || '<div class="empty">No videos yet.</div>';
+  $('slots-mini').innerHTML = (lib.postTimes||[]).map(t=>`<div class="slot"><b>${esc(t)}</b><span class="muted">daily slot</span></div>`).join('');
+}
+
+function renderApprovals(){
+  const list = lib.videos.filter(v=>v.status==='awaiting');
+  $('n-app').textContent = list.length;
+  $('approval-list').innerHTML = list.map(v=>`
+    <div class="slot" style="align-items:center">${thumb(v)}
+      <div style="flex:1;min-width:0"><b>${esc(v.title)}</b><div class="muted" style="font-size:12px">${esc(v.episode)} · ${fmtLen(v.seconds)} · made ${fmtDate(v.createdAt)}</div></div>
+      <button onclick="preview('${esc(v.id)}')">Preview</button>
+      <button class="primary" onclick="approve('${esc(v.episode)}')">Approve</button>
+    </div>`).join('') || '<div class="empty">Nothing is waiting for approval.</div>';
+}
+
+function renderSchedule(){
+  $('slots').innerHTML = (lib.postTimes||[]).map(t=>`<div class="slot"><b>${esc(t)}</b><span class="muted">one video per slot, earliest free first</span></div>`).join('');
+  const up = lib.videos.filter(v=>v.status==='scheduled').sort((a,b)=>new Date(a.publishAt)-new Date(b.publishAt));
+  $('upcoming').innerHTML = up.map(v=>`<div class="slot">${thumb(v)}<div style="flex:1"><b>${esc(v.title)}</b><div class="muted" style="font-size:12px">goes public ${fmtDate(v.publishAt)} · private until then</div></div><a href="${v.youtubeUrl}" target="_blank">Open</a></div>`).join('') || '<div class="empty">No scheduled uploads.</div>';
+}
+
+function renderChrome(){
+  const k = state?.keys || {};
+  $('chips').innerHTML = [
+    [k.youtubeKey,'YouTube API'],[k.youtubeLogin,'YouTube login'],[k.telegram,'Telegram'],
+  ].map(([ok,l])=>`<span class="chip ${ok?'ok':'off'}">${l}: ${ok?'connected':'not set'}</span>`).join('');
+  $('sub').textContent = `${lib.channel||''} · ${lib.handle||''}`;
+  $('foot').innerHTML = `Channel: ${esc(lib.channel)}<br>${esc(lib.handle)}<br>Auto-publish: ${state?.config?.requireApproval ? 'approval required' : 'off'}`;
+  $('n-lib').textContent = lib.videos.length;
+  const log = state?.run?.log || [];
+  $('log').textContent = log.length ? log.join('\n') : 'No run log yet.';
+}
+
+function preview(id){
+  const v = lib.videos.find(x=>x.id===id); if(!v) return;
+  $('m-title').textContent = v.title;
+  $('m-video').src = media(v.path);
+  $('m-actions').innerHTML = (v.status==='awaiting' ? `<button class="primary" onclick="approve('${esc(v.episode)}')">Approve</button>` : '') +
+    (v.youtubeUrl ? `<a href="${v.youtubeUrl}" target="_blank">Open on YouTube</a>` : '') +
+    `<span class="muted" style="margin-left:auto">${LABEL[v.status]} · ${fmtLen(v.seconds)} · ${v.sizeMB} MB</span>`;
+  $('modal').classList.add('open');
+}
+function closeModal(){ $('modal').classList.remove('open'); $('m-video').pause(); $('m-video').removeAttribute('src'); $('m-video').load(); }
+
+async function approve(ep){
+  if(!confirm(`Approve ${ep}? It will be uploaded (private) at its next publish slot.`)) return;
+  await fetch('/api/approve?ep='+encodeURIComponent(ep),{method:'POST'});
+  closeModal(); await refresh(); alert('Approved. Run "Publish check" to upload it now.');
+}
+async function cmd(c){
+  const r = await fetch('/api/cmd?c='+c,{method:'POST'}); const j = await r.json();
+  alert(j.error ? j.error : 'Started: '+c+'. Check the Activity log for progress.');
+}
+
+const STEPS = ['research','hooks','strategy','script','factcheck','style','video','framecheck','cover','approval','publish'];
+let health = null;
+
+function renderAttention(){
+  const items = [], k = state?.keys || {}, run = state?.run || {};
+  if (health && health.match === false) items.push(['bad', 'The saved YouTube login is for "' + health.login.title + '", not "' + health.expected.title + '". Uploads would go to the wrong channel. Sign in again with the right account.']);
+  if (!k.youtubeLogin) items.push(['bad', 'YouTube login is missing, so nothing can be uploaded. Run: node agent.mjs login']);
+  if (run.failed) { const f = (run.log || []).filter(l => /FAILED/.test(l)).at(-1) || (run.failed + ' failed'); items.push(['bad', 'The last run stopped at ' + run.failed + ': ' + f.replace(/^[0-9:]+ [ap]m /i, '')]); }
+  const waiting = lib.videos.filter(v => v.status === 'awaiting').length;
+  if (waiting) items.push(['warn', waiting + ' video' + (waiting > 1 ? 's' : '') + ' waiting for your approval.', 'approvals']);
+  if (!k.telegram) items.push(['info', 'Telegram is not set up. You approve videos in this studio instead of on your phone.']);
+  $('attention').innerHTML = (items.length ? items : [['ok', 'All clear. Nothing needs your attention.']]).map(([c, t, go]) =>
+    `<div class="a ${c}"><span>${esc(t)}</span>${go ? `<button onclick="show('${go}')">Review</button>` : ''}</div>`).join('');
+}
+
+function renderRunCard(){
+  const run = state?.run || {}, done = new Set(run.done || []);
+  const chips = STEPS.map(n => {
+    const c = run.failed === n ? 'fail' : run.current === n ? 'run' : done.has(n) ? 'done' : '';
+    return '<span class="st ' + c + '">' + n + '</span>';
+  }).join('');
+  const busy = (state?.busy || []);
+  const last = (run.log || []).at(-1) || 'No run yet today.';
+  $('run-card').innerHTML = "<h2>Today's run" + (run.episode ? ' · ' + esc(run.episode) : '') + (busy.length ? ' <span class="pill s-approved">running: ' + esc(busy.join(', ')) + '</span>' : '') + '</h2>' +
+    '<div class="steps">' + chips + '</div>' +
+    '<div class="muted" style="font-size:12px;margin-bottom:12px">' + esc(last) + '</div>' +
+    `<div class="btns"><button class="primary" onclick="cmd('new')">New video</button><button onclick="cmd('plan')">Plan only</button><button onclick="cmd('tick')">Publish check</button><button class="ghost" onclick="cmd('run')">Resume run</button></div>`;
+}
+
+function renderChannel(){
+  const h = health;
+  let body;
+  if (!h) body = '<div class="muted">Checking…</div>';
+  else {
+    const ok = h.match === true, bad = h.match === false;
+    body = '<div class="slot"><b style="font-size:15px;min-width:90px">Login</b><div>' + (h.login ? esc(h.login.title) + '<div class="muted" style="font-size:12px">' + esc(h.login.id) + '</div>' : '<span class="muted">not signed in</span>') + '</div></div>' +
+      '<div class="slot"><b style="font-size:15px;min-width:90px">Expected</b><div>' + (h.expected ? esc(h.expected.title) + '<div class="muted" style="font-size:12px">' + esc(lib.handle || '') + ' · ' + (h.expected.subs ?? '?') + ' subscribers</div>' : '<span class="muted">not found</span>') + '</div></div>' +
+      '<div class="a ' + (ok ? 'ok' : bad ? 'bad' : 'warn') + '">' + (ok ? 'Uploads go to the right channel.' : bad ? 'Mismatch: uploads would go to the wrong channel.' : 'Cannot confirm the channel yet.') + '</div>' +
+      (h.errors?.length ? '<div class="muted" style="font-size:12px;margin-top:8px">' + esc(h.errors.join(' · ')) + '</div>' : '');
+  }
+  $('channel-card').innerHTML = '<h2>Channel check</h2>' + body;
+}
+
+async function refresh(){
+  const [l, s, h] = await Promise.all([fetch('/api/library').then(r=>r.json()), fetch('/api/state').then(r=>r.json()), fetch('/api/health').then(r=>r.json()).catch(()=>null)]);
+  lib = l; state = s; health = h;
+  renderFilters(); renderRows(); renderAttention(); renderRunCard(); renderChannel(); renderOverview(); renderApprovals(); renderSchedule(); renderChrome();
+}
+$('q').addEventListener('input', renderRows);
+const start = (location.hash||'#overview').slice(1); show(['overview','library','approvals','schedule','pipeline','logs'].includes(start)?start:'overview');
+refresh(); setInterval(refresh, 15000);
+</script>
+</body>
+</html>

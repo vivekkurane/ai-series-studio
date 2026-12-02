@@ -1,191 +1,184 @@
 <div align="center">
 
-![Bitsnlogic Content Agent](assets/banner.svg)
+![AI Series Studio](assets/banner.svg)
 
-<br/>
+# AI Series Studio
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=18&duration=3000&pause=1000&color=38BDF8&center=true&vCenter=true&width=720&lines=Research+Outliers+%E2%86%92+Extract+Hooks+%E2%86%92+Write+%26+Fact-Check+Script;Build+Video+%E2%86%92+Inspect+Frames+%E2%86%92+Approve+on+Telegram;Schedule+YouTube+Shorts+%E2%86%92+Reply+%E2%86%92+Learn+from+Analytics)](https://git.io/typing-svg)
+**A Hindi YouTube Shorts studio that researches, writes, renders, schedules and tracks your videos, with you approving every upload.**
 
-<br/>
-
-![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-Headless_CLI-6366F1?style=for-the-badge&logo=anthropic&logoColor=white)
-![Playwright MCP](https://img.shields.io/badge/Playwright-MCP_Browser-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
 ![YouTube API](https://img.shields.io/badge/YouTube-Data_%26_Analytics_API-FF0000?style=for-the-badge&logo=youtube&logoColor=white)
-![Telegram](https://img.shields.io/badge/Telegram-Approval_Bot-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)
+![ffmpeg](https://img.shields.io/badge/ffmpeg-video_engine-007808?style=for-the-badge&logo=ffmpeg&logoColor=white)
 
 </div>
 
 ---
 
-## Overview
+## What it does
 
-**Bitsnlogic Content Agent** is an end-to-end, autonomous YouTube Shorts / Reel creation pipeline.
-Every morning it finds viral outlier Shorts in your niche, extracts winning hooks, picks a proven topic, writes and fact-checks a loop script, renders and visually inspects the video via a companion `tech-shorts` engine, sends it to your phone for one-tap approval, schedules the YouTube upload, drafts/posts comment replies, and evaluates performance 3 days later to continuously improve future videos.
+Each run makes one video, end to end:
 
-> **Full Setup Manual:** See [`WORKFLOW_SETUP_GUIDE.pdf`](WORKFLOW_SETUP_GUIDE.pdf) or [`SETUP.md`](SETUP.md) for step-by-step instructions.
+1. **Research** the niche on YouTube and find *outlier* Shorts (views of 3x or more a channel's usual).
+2. **Pick hooks and a topic** that already worked, avoiding anything already made.
+3. **Write a Hindi script** (Devanagari, 12 to 16 lines, about 200 words).
+4. **Fact-check** every claim on the web, with up to two rewrites.
+5. **Render the video** with the built-in `tech-shorts` engine: Hindi voice, one scene per line, a mascot character, a cover image and a contact sheet.
+6. **Wait for your approval.** Nothing is uploaded without it.
+7. **Upload to YouTube** as private, scheduled for the next free publish slot. YouTube makes it public at that time.
+8. **Follow up:** drafts comment replies, then checks results after three days.
 
----
-
-## Entire Workflow Diagram
-
-```mermaid
-flowchart TD
-    Start(["Daily Trigger (06:00) or node agent.mjs run"]) --> R1
-
-    subgraph Discovery ["1. Research & Strategy"]
-        R1["1. Research Agent<br/>Browser (Chrome MCP) or YouTube Data API<br/>Finds outliers >= 3x channel median"]
-        R2["2. Hook Agent<br/>Extracts opening hooks into data/hook-bank.json"]
-        R3["3. Strategy Agent<br/>Reviews content-map, lessons & outliers<br/>Picks today's unmade topic"]
-        R1 --> R2 --> R3
-    end
-
-    subgraph Writing ["2. Script & Verification"]
-        S1["4. Script Agent<br/>Writes 12-16 line loop script (170-210 words)"]
-        S2["5. Fact Check Agent<br/>Web-searches every factual claim"]
-        S3{"Major flag?"}
-        S1 --> S2 --> S3
-        S3 -- "Yes (up to 2 rewrites)" --> S1
-        S3 -- "No / Passed" --> ST["6. Style Agent<br/>Rotates box-world / neon / chapters"]
-    end
-
-    R3 --> S1
-
-    subgraph Production ["3. Video Production & QA"]
-        V1["7. Video Agent<br/>Builds episode in ../tech-shorts<br/>Voice, music, scenes, contact sheet"]
-        V2["8. Frame Check Agent<br/>Fresh Claude inspects contact sheet<br/>Fixes broken scenes & renders MP4"]
-        V3["9. Cover & Caption Agent<br/>Generates title, description, tags,<br/>pinned comment & cover frame"]
-        V1 --> V2 --> V3
-    end
-
-    ST --> V1
-
-    subgraph Gate ["4. Human Approval & Publish"]
-        A1["10. Approval Agent<br/>Sends video/cover to Telegram<br/>(or local data/approvals/)"]
-        A2{"Creator Decision"}
-        A3["Apply Edit & Re-render MP4"]
-        P1["11. Publish Agent<br/>Uploads & schedules on YouTube<br/>at configured postTime"]
-        A1 --> A2
-        A2 -- "Edit requested" --> A3 --> A1
-        A2 -- "Approved (ok)" --> P1
-    end
-
-    V3 --> A1
-
-    subgraph Feedback ["5. Post-Publish Loop (30-min Tick)"]
-        T1["12. Reply Agent<br/>Drafts/posts replies in your voice<br/>Keyword comments get guide link"]
-        T2["13. Analytics Agent (Day +3)<br/>Compares views, likes, shares, subs<br/>against channel normal"]
-        T3{"Performance?"}
-        T4["14a. Remix Agent (Hit >= 3x)<br/>Generates 3 new hooks & queues remake"]
-        T5["14b. Lesson Agent (Flop <= 0.5x)<br/>Saves rule to data/lessons.json"]
-        P1 --> T1
-        P1 --> T2 --> T3
-        T3 -- "Hit" --> T4 --> R3
-        T3 -- "Flop" --> T5 --> R3
-    end
-```
+Everything is tracked in a local **studio** dashboard.
 
 ---
 
-## Pipeline Stages
+## Quick start
 
-| # | Agent | What It Does | Requirement |
-|---|-------|--------------|-------------|
-| 1 | **Research** | Opens YouTube in Chrome via Playwright MCP (or uses `YT_API_KEY`) to find Shorts outliers (`views >= 3x` channel normal) and discover new channels. | Chrome (or `YT_API_KEY`) |
-| 2 | **Hooks** | Breaks down how each outlier opens and saves reusable hooks to `data/hook-bank.json`. | Claude Code CLI |
-| 3 | **Strategy** | Inspects `data/content-map.json`, `data/lessons.json`, and outliers to pick today's topic. | Claude Code CLI |
-| 4 | **Script** | Writes a 12–16 line loop script (170–210 words) around a proven hook. | Claude Code CLI |
-| 5 | **Fact Check** | Web-searches every claim; major issues send the script back for up to 2 rewrites. | Claude Code CLI |
-| 6 | **Style** | Rotates `box-world`, `box-world neon`, and `box-world chapters` for A/B analytics. | `config.json` |
-| 7 | **Video** | Invokes Claude Code in `../tech-shorts` to generate voice, music, scenes, and a contact sheet. | `../tech-shorts` |
-| 8 | **Frame Check** | Uses a fresh Claude session to inspect the contact sheet, repair broken scenes, and render the MP4. | `../tech-shorts` |
-| 9 | **Cover & Caption** | Creates the title, description, tags, pinned comment, and extracts a cover image. | Claude Code CLI |
-| 10 | **Approval** | Sends the video/cover to Telegram with **Approve / Edit** buttons (falls back to `data/approvals/<ep>.txt`). | Telegram (optional) |
-| 11 | **Publish** | Uploads the Short to YouTube scheduled for `publish.postTime`. | YouTube OAuth |
-| 12 | **Reply** | Drafts (or auto-posts) comment replies in your voice; keyword comments receive your `guideLink`. | YouTube OAuth |
-| 13 | **Analytics** | Evaluates views, likes, shares, and subs gained 3 days after posting vs. your channel average. | YouTube OAuth |
-| 14 | **Lesson / Remix** | Hits (`>= 3x`) generate 3 remix hooks; flops (`<= 0.5x`) write a rule to `data/lessons.json` for future runs. | Claude Code CLI |
+Requirements: **Windows**, **Node.js 20+**, **Google Chrome**, **ffmpeg and ffprobe on PATH**, and the **Claude Code CLI** (`claude`) signed in.
 
----
-
-## Quick Start
-
-### 1. Prerequisites
-- **Node.js** `v18+` (`v22` recommended)
-- **Claude Code CLI** (`claude` installed and signed in — uses your Claude plan, no Anthropic API key needed)
-- **Google Chrome** (used by `@playwright/mcp` for browser research)
-- **Companion Video Engine** (`../tech-shorts`, configurable via `video.project` in `config.json`)
-
-### 2. Install & Configure
-```bash
-git clone https://github.com/Amanshakya-code/BitsLogicReelAutomation.git
-cd BitsLogicReelAutomation
+```powershell
+git clone <your repo url>
+cd <repo folder>
 npm install
+cd tech-shorts
+npm install
+cd ..
 copy .env.example .env
 ```
 
-Edit `.env` with your optional credentials (never commit `.env` or `data/`):
-- **YouTube (`YT_API_KEY`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`):** Create a project in [Google Cloud Console](https://console.cloud.google.com), enable **YouTube Data API v3** and **YouTube Analytics API**, add yourself as an OAuth test user, and run:
-  ```bash
-  node agent.mjs login
-  ```
-- **Telegram (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`):** Create a bot with `@BotFather`, send it a message, and run:
-  ```bash
-  node agent.mjs telegram-id
-  ```
+Then:
+
+1. Fill in `.env` (see [Keys](#keys)).
+2. Edit `config.json` for your channel (see [Configuration](#configuration)).
+3. Sign in to YouTube: `node agent.mjs login`
+4. Open the studio: `node agent.mjs dashboard`, then go to http://127.0.0.1:4777
+
+Full walkthrough in [`SETUP.md`](SETUP.md).
 
 ---
 
-## CLI Commands
+## The studio
+
+`node agent.mjs dashboard` starts it at **http://127.0.0.1:4777**.
+
+| Page | What it shows |
+|------|---------------|
+| **Overview** | A "needs attention" strip, today's run progress with action buttons, a channel check, counts, latest videos and publish slots |
+| **Video library** | Every video created, with thumbnail, status, length, size, upload link, and in-browser preview |
+| **Approvals** | Videos waiting for you, with Approve and Preview |
+| **Schedule** | The daily slots and upcoming uploads |
+| **Activity log** | Output of the last run |
+| **Pipeline** | The step-by-step node graph (also at `/graph`) |
+
+Video statuses: `awaiting approval`, `approved`, `scheduled`, `live`, `created`, `backup`.
+
+The **channel check** compares the channel your saved login uploads to against `myChannel` in `config.json`, and warns if they differ.
+
+---
+
+## Commands
 
 | Command | Description |
 |---------|-------------|
-| `node agent.mjs dashboard` | Launch the live node-graph dashboard at `http://127.0.0.1:4777` |
-| `node agent.mjs status` | Check connected keys, OAuth/Telegram status, and last run log |
-| `node agent.mjs plan` | Run `research` → `style` only (no video render; fast & cheap test) |
-| `node agent.mjs run` | Run the full pipeline (automatically resumes if interrupted) |
-| `node agent.mjs step <name>` | Re-run a single stage (`research`, `script`, `video`, `framecheck`, `cover`, `publish`, etc.) |
-| `node agent.mjs approve <eNN>` | Approve an episode locally without Telegram |
-| `node agent.mjs tick` | Publish approved videos, process replies, and run 3-day analytics |
-| `node agent.mjs schedule` | Register Windows Task Scheduler jobs (`06:00` daily run + 30-min `tick`) |
+| `node agent.mjs dashboard` | Start the studio |
+| `node agent.mjs status` | Show connected keys and the last run |
+| `node agent.mjs plan` | Research, script and fact-check only (no video, cheaper) |
+| `node agent.mjs run` | Resume today's run |
+| `node agent.mjs run --new` | Start a **new** video |
+| `node agent.mjs step <name>` | Re-run one step (`research`, `script`, `video`, `cover`, `publish`, ...) |
+| `node agent.mjs approve <eNN>` | Approve an episode without Telegram |
+| `node agent.mjs tick` | Publish approved videos, draft replies, check analytics |
+| `node agent.mjs login` | Sign in to YouTube |
+| `node agent.mjs telegram-id` | Find your Telegram chat ID |
+| `node agent.mjs schedule` | Register Windows tasks for daily runs and the 30-minute tick |
 
 ---
 
-## Project Structure
+## The video engine (`tech-shorts/`)
 
-```text
-├── agent.mjs                  # CLI entry point & pipeline runner
-├── agents.mjs                 # Implementations for all 14 workflow agents
-├── config.json                # Channel, research, style, video & publish settings
-├── .env.example               # Environment variable template
-├── WORKFLOW_SETUP_GUIDE.pdf   # Detailed PDF setup manual
-├── SETUP.md                   # Quick markdown setup reference
-├── assets/
-│   └── banner.svg             # Animated pipeline header SVG
-├── lib/
-│   ├── dashboard.html         # Live node-graph UI
-│   ├── dashboard.mjs          # Local dashboard HTTP server (port 4777)
-│   ├── llm.mjs                # Headless Claude Code CLI wrapper
-│   ├── store.mjs              # JSON state store (data/runs, hook-bank, lessons, etc.)
-│   ├── telegram.mjs           # Telegram Bot approval & edit handler
-│   └── youtube.mjs            # YouTube Data API v3, OAuth & Analytics client
-└── prompts/                   # Editable markdown prompts for each agent
-    ├── caption.md
-    ├── factcheck.md
-    ├── hooks.md
-    ├── lesson.md
-    ├── remix.md
-    ├── reply.md
-    ├── research.md
-    ├── script.md
-    └── strategy.md
+A small ffmpeg-based renderer built into this repo. Run it directly with `node scripts/render.mjs <episode>` inside `tech-shorts/`.
+
+- **Voice:** Hindi text-to-speech (`hi-IN-SwaraNeural` by default) through Microsoft's free Edge service. Needs internet.
+- **Scenes:** one 1080x1920 scene per script line, with large Devanagari text and a title, using Mangal Bold from Windows fonts.
+- **Mascot:** "Dhun" is drawn as vector art in four poses, chosen from the line's tone.
+- **Output** goes to one folder per episode:
+
+```
+tech-shorts/out/
+  e01/   e01-<slug>.mp4, e01-cover.jpg, review.jpg, voice/
+  e02/   ...
+  examples/
+```
+
+Details in [`tech-shorts/README.md`](tech-shorts/README.md).
+
+---
+
+## Configuration
+
+Everything lives in `config.json`:
+
+| Key | Purpose |
+|-----|---------|
+| `channel`, `myChannel` | Channel name and `@handle`. The handle is used for the channel check |
+| `niche`, `audience` | Passed to every prompt |
+| `research` | Search terms, channels to watch, how many pages to read, outlier multiple |
+| `script` | Target length and word range |
+| `video` | Engine folder and the voice name |
+| `publish.postTimes` | Daily publish slots in local time, for example `["07:30", "09:00", "18:00"]` |
+| `publish.notBefore` | First day videos may be scheduled |
+| `publish.requireApproval` | Keep this `true` |
+| `schedule.runTimes` | When `agent.mjs schedule` starts each new video |
+| `reply` | Auto-posting is off by default; replies are drafted for you |
+| `analytics` | Days to wait and the hit and flop multiples |
+
+Prompts are plain Markdown in `prompts/`. Edit them to change tone, language or rules without touching the code.
+
+---
+
+## Keys
+
+Put these in `.env` (never commit it; it is gitignored):
+
+| Key | Used for |
+|-----|----------|
+| `YT_API_KEY` | Reading public YouTube data |
+| `YT_CLIENT_ID`, `YT_CLIENT_SECRET` | Uploading and analytics for your channel (Desktop OAuth client) |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Optional phone approvals |
+| `ANTHROPIC_API_KEY` | Optional. Without it the Claude Code login is used |
+
+A filled-in `.env` value overrides a variable inherited from your shell.
+
+---
+
+## Project structure
+
+```
+agent.mjs / agents.mjs     CLI and the pipeline steps
+config.json                Channel, niche, slots and settings
+lib/
+  dashboard.mjs            Studio server and API
+  studio.html              Studio UI
+  dashboard.html           Pipeline node graph
+  library.mjs              Video library (created and uploaded videos)
+  llm.mjs  store.mjs       Claude wrapper and JSON data store
+  youtube.mjs  telegram.mjs
+prompts/                   Editable agent prompts (Hindi rules live here)
+tech-shorts/               The video engine and its output
+design/                    UI mockup
+data/                      Runs, hook bank, lessons, posted list (gitignored)
 ```
 
 ---
 
-## Important Limitations
+## Limits and safety
 
-- **Unverified Google Cloud Projects:** YouTube API uploads from an unverified project are locked to **Private** until you pass Google's free [YouTube API Audit](https://support.google.com/youtube/contact/yt_api_form). Until then, flip uploaded videos to Public/Scheduled manually in YouTube Studio.
-- **Platforms:** YouTube Shorts is supported; Instagram Reels and TikTok publishing are not yet implemented.
-- **No YouTube DMs:** Keyword triggers (e.g., `AGENT`) reply publicly with your configured `guideLink`.
-- **Reply Safety:** `reply.autoPost` defaults to `false` (replies are drafted to `data/reply-drafts.json`).
+- **Uploads from an unverified Google project are private.** They stay private until you pass Google's free [YouTube API audit](https://support.google.com/youtube/contact/yt_api_form), or you switch each one to Public in YouTube Studio. The scheduled public time only applies after that.
+- **Approval is required.** Check each video, and especially the fact-check flags, before approving.
+- **Check the facts yourself.** Research and fact-checking use web pages that can be wrong or disagree.
+- **Music and lyrics:** videos have no music. Don't quote song lyrics, and use only royalty-free or licensed audio.
+- **Voice:** the Hindi voice uses an unofficial free endpoint. It can rate-limit (HTTP 429) and needs internet.
+- **Windows only** for now (Task Scheduler, font paths).
+- Only YouTube is supported. Instagram Reels and TikTok are not implemented.
+- Paid usage: scripts, research and fact-checks call Claude. A `plan` costs roughly $1 and a full run a little more.
+- Replies are drafted, not posted, until `reply.autoPost` is `true`.

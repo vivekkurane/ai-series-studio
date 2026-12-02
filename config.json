@@ -1,8 +1,8 @@
 {
- "channel": "Bitsnlogic",
- "myChannel": "@AmanKumar-kz1rn",
- "niche": "hidden reasons behind everyday technology, explained simply for non-programmers",
- "audience": "curious people 16-35 who use tech daily but are not engineers",
+ "channel": "AI-Series",
+ "myChannel": "@theaiseriesindia",
+ "niche": "AI news and tools, trending Hindi songs and movies, explained as short narrated videos with original commentary",
+ "audience": "Hindi-speaking everyone (general audience, 16-35 most active)",
 
  "research": {
   "mode": "browser",
@@ -11,7 +11,7 @@
   "_showBrowser": "true = you see the Chrome window while it researches",
   "_note": "Channels to always check. Leave empty and the agent discovers channels from the searches (saved in data/discovered-channels.json).",
   "channels": [],
-  "searches": ["why does technology work this way", "hidden reason everyday tech", "how does it actually work tech", "tech facts nobody tells you", "computer myth busted"],
+  "searches": ["AI tools viral shorts", "AI news this week shorts", "trending hindi songs shorts", "new movie trailer shorts", "AI music hindi shorts"],
   "maxDiscover": 4,
   "maxPages": 14,
   "lastN": 30,
@@ -29,17 +29,17 @@
  ],
 
  "video": {
-  "project": "../tech-shorts",
-  "voice": "af_heart",
+  "project": "./tech-shorts",
+  "voice": "hi-IN-SwaraNeural",
   "maxFixRounds": 2
  },
 
  "publish": {
   "platforms": ["youtube"],
-  "postTime": "00:00",
-  "notBefore": "2026-12-12",
-  "_notBefore": "First day the agent may schedule (e08-e20 already fill the calendar up to 11 Dec). Each new video takes the next free day.",
-  "_postTime": "Local time the video goes public. The reel uses 19:00 (when followers are most active). You chose 12:00 AM before.",
+  "postTimes": ["07:30", "09:00", "18:00"],
+  "notBefore": "2026-12-02",
+  "_notBefore": "First day the agent may schedule. Each new video takes the next free slot.",
+  "_postTimes": "Local times the videos go public, one video per slot, earliest free slot first. Assumed from the owner's note: 07:30, 09:00, 18:00 daily.",
   "madeForKids": false,
   "requireApproval": true
  },
@@ -57,6 +57,11 @@
   "normalOverLast": 10,
   "hitMultiple": 3,
   "flopMultiple": 0.5
+ },
+
+ "schedule": {
+  "runTimes": ["05:00", "07:00", "15:00"],
+  "_runTimes": "Each run makes one new video (20-40 min). Start early enough to finish before the publish slot. Used by: node agent.mjs schedule"
  },
 
  "models": { "text": "sonnet", "video": "opus" }

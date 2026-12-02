@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Bitsnlogic content agent. Usage:
+// AI Series Studio (content agent). Usage:
 //   node agent.mjs run              daily pipeline (6 AM task): research -> ... -> asks you to approve
 //   node agent.mjs tick             every 30 min: approval -> publish, replies, analytics
 //   node agent.mjs step <name>      run one agent on today's run (research hooks strategy script factcheck style video framecheck cover approval publish)
@@ -100,9 +100,14 @@ switch (cmd) {
   case "schedule": {
     const node = process.execPath, here = resolve(ROOT, "agent.mjs");
     const mk = (name, sched, sub) => execFileSync("schtasks", ["/Create", "/F", "/TN", name, "/TR", `cmd /c cd /d "${ROOT}" && "${node}" "${here}" ${sub} >> "${ROOT}\\data\\agent.log" 2>&1`, ...sched], { stdio: "inherit" });
-    mk("Bitsnlogic Agent Daily", ["/SC", "DAILY", "/ST", "06:00"], "run");
+    // One video per run, so each daily run starts a NEW run (run --new) before its publish slot.
+    // Old single daily task is removed (it would resume the same day's run instead of making a new video).
+    try { execFileSync("schtasks", ["/Delete", "/F", "/TN", "Bitsnlogic Agent Daily"], { stdio: "ignore" }); } catch {}
+    const times = cfg().schedule?.runTimes || ["05:00", "07:00", "15:00"];
+    times.forEach((t, i) => mk(`Bitsnlogic Agent Run ${i + 1}`, ["/SC", "DAILY", "/ST", t], "run --new"));
     mk("Bitsnlogic Agent Tick", ["/SC", "MINUTE", "/MO", "30"], "tick");
-    console.log("Scheduled: daily run at 06:00, tick every 30 min. Log: data/agent.log. Remove with: schtasks /Delete /TN \"Bitsnlogic Agent Daily\" /F");
+    console.log(`Scheduled: new video runs at ${times.join(", ")} daily, tick every 30 min. Log: data/agent.log.`);
+    console.log("Remove with: schtasks /Delete /TN \"Bitsnlogic Agent Run 1\" /F (repeat for Run 2, Run 3 and Tick)");
     break;
   }
   default: console.log(readFileSyncHelp());
