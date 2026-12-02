@@ -49,7 +49,7 @@ A Hindi YouTube Shorts studio. Each run researches a topic, writes a Hindi scrip
                                         v
  STUDIO  (lib/dashboard.mjs, port 4777)
  +------------------------------------------------------------------------------+
- | Overview | Video library | Approvals | Schedule | Activity log | Pipeline graph|
+ | Overview | Video library | Storyboard | Approvals | Schedule | Log | Pipeline  |
  | library.mjs scans out/ + posted.json; /api/library /api/state /api/health     |
  | Approve button writes data/approvals/<episode>.txt -> unlocks publish         |
  +------------------------------------------------------------------------------+

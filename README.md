@@ -63,12 +63,13 @@ Full walkthrough in [`SETUP.md`](SETUP.md).
 
 | Page | What it shows |
 |------|---------------|
-| **Overview** | A "needs attention" strip, today's run progress with action buttons, a channel check, counts, latest videos and publish slots |
-| **Video library** | Every video created, with thumbnail, status, length, size, upload link, and in-browser preview |
+| **Overview** | A "needs attention" strip, today's run progress with action buttons, a channel check, the **Storyboard mode** switch, provider usage and cost, counts, latest videos and publish slots |
+| **Video library** | Every video created, with thumbnail, status, length, size, upload link, and in-browser preview. Videos made in storyboard mode carry a *Storyboard* badge |
+| **Storyboard** | Every scene of a storyboard: frame, narration, visual type, camera, lighting, environment, characters, prompts and transitions, with a live validation result and a **Regenerate this scene** button |
 | **Approvals** | Videos waiting for you, with Approve and Preview |
 | **Schedule** | The daily slots and upcoming uploads |
 | **Activity log** | Output of the last run |
-| **Pipeline** | The step-by-step node graph (also at `/graph`) |
+| **Pipeline** | The step-by-step node graph (also at `/graph`), including the optional storyboard step |
 
 Video statuses: `awaiting approval`, `approved`, `scheduled`, `live`, `created`, `backup`.
 

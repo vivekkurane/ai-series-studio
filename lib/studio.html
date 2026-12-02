@@ -5,80 +5,109 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Series Studio</title>
 <style>
-:root{--bg:#0e0a1e;--side:#140f2b;--panel:#1b1538;--panel2:#241d47;--line:#352b63;--ink:#f7f5ff;--mute:#a79fd0;--accent:#ff9f1c;--accent2:#8b5cf6;--ok:#34d399;--warn:#fbbf24;--bad:#fb7185;--info:#60a5fa}
+:root{--bg:#f5f2ff;--side:#ffffff;--panel:#ffffff;--panel2:#f3efff;--line:#e6e0fb;--ink:#1e1a3c;--mute:#6a6690;--accent:#ff7a1a;--accent2:#7c3aed;--pink:#ec4899;--ok:#15803d;--warn:#b45309;--bad:#be123c;--info:#1d4ed8;--okbg:#dcfce7;--warnbg:#fef3c7;--badbg:#ffe4e6;--infobg:#dbeafe;--lilac:#ede9fe;--shadow:0 8px 28px rgba(124,58,237,.10)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,"Segoe UI",sans-serif}
-a{color:var(--accent);text-decoration:none}
-.app{display:grid;grid-template-columns:230px 1fr;height:100%}
-aside{background:var(--side);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:6px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;margin:4px 6px 18px}
-.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-style:normal;color:#1a0f00}
-.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--mute);cursor:pointer}
-.nav a:hover{background:var(--panel);color:var(--ink)}
-.nav a.on{background:linear-gradient(90deg,rgba(255,159,28,.18),rgba(139,92,246,.14));color:var(--ink);box-shadow:inset 3px 0 0 var(--accent)}
-.nav .n{margin-left:auto;font-size:12px;background:var(--panel2);border-radius:999px;padding:1px 8px;color:var(--mute)}
-.side-foot{margin-top:auto;font-size:12px;color:var(--mute);padding:10px 6px}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Inter,system-ui,sans-serif}
+a{color:var(--accent2);text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+code{background:var(--panel2);padding:2px 7px;border-radius:7px;font-size:13px}
+.app{display:grid;grid-template-columns:250px 1fr;height:100%}
+aside{background:var(--side);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:17px;margin:2px 8px 22px}
+.logo i{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--pink) 55%,var(--accent2));display:grid;place-items:center;font-style:normal;color:#fff;box-shadow:0 6px 16px rgba(236,72,153,.3)}
+.nav{display:grid;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;color:var(--ink);cursor:pointer;font-weight:600}
+.nav a::before{content:"";width:32px;height:32px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;font-size:16px;flex:none}
+.nav a[data-p=overview]::before{content:"🏠"} .nav a[data-p=library]::before{content:"🎬"} .nav a[data-p=storyboard]::before{content:"🎞️"}
+.nav a[data-p=approvals]::before{content:"✅"} .nav a[data-p=schedule]::before{content:"📅"} .nav a[data-p=logs]::before{content:"📝"} .nav a[data-p=pipeline]::before{content:"🧭"}
+.nav a:hover{background:var(--panel2);text-decoration:none}
+.nav a.on{background:linear-gradient(90deg,#fff0e1,#f1e9ff);box-shadow:inset 4px 0 0 var(--accent)}
+.nav a.on::before{background:#fff;box-shadow:0 2px 8px rgba(124,58,237,.18)}
+.nav .n{margin-left:auto;font-size:12px;background:var(--lilac);border-radius:999px;padding:1px 9px;color:#6d28d9;font-weight:700}
+.side-foot{margin-top:auto;font-size:12.5px;color:var(--mute);padding:12px 8px;background:var(--panel2);border-radius:14px}
 main{display:flex;flex-direction:column;min-width:0;overflow:auto}
-.top{display:flex;align-items:center;gap:12px;padding:16px 26px;border-bottom:1px solid var(--line);background:rgba(20,15,43,.7);position:sticky;top:0;backdrop-filter:blur(6px);z-index:2}
-.top h1{margin:0;font-size:20px}
-.top .sub{color:var(--mute);font-size:13px}
+.top{display:flex;align-items:center;gap:12px;padding:16px 28px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.88);position:sticky;top:0;backdrop-filter:blur(8px);z-index:2}
+.top h1{margin:0;font-size:24px;font-weight:800}
+.top .sub{color:var(--mute);font-size:13.5px}
 .chips{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-.chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
-.chip.ok{color:#a7f3d0;border-color:rgba(52,211,153,.4)} .chip.off{color:#fecdd3;border-color:rgba(251,113,133,.4)}
-.wrap{padding:22px 26px 40px;display:grid;gap:18px}
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-.kpi{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px}
-.kpi b{display:block;font-size:26px}.kpi span{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-.kpi.k1 b{color:var(--accent)} .kpi.k2 b{color:var(--warn)} .kpi.k3 b{color:var(--info)} .kpi.k4 b{color:var(--ok)} .kpi.k5 b{color:#c4b5fd}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
-.card h2{margin:0 0 12px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:10px}
-.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tab{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--mute);cursor:pointer;font-size:13px}
-.tab.on{background:var(--accent);color:#1a0f00;border-color:var(--accent);font-weight:700}
-input[type=search]{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 12px;min-width:220px}
-button{font:inherit;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}
-button:hover{border-color:var(--accent)}
-button.primary{background:var(--accent);color:#1a0f00;border-color:var(--accent);font-weight:700}
+.chip{font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--panel2);color:var(--mute);font-weight:600}
+.chip.ok{background:var(--okbg);color:var(--ok)} .chip.off{background:var(--badbg);color:var(--bad)}
+.wrap{padding:24px 28px 44px;display:grid;gap:20px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.kpi{border-radius:20px;padding:18px 20px;border:1px solid transparent;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}.kpi span{color:var(--mute);font-size:13.5px;font-weight:600}
+.kpi.k1{background:#fff1e2;border-color:#ffd9b6}.kpi.k1 b{color:#c2410c}
+.kpi.k2{background:#fef9c3;border-color:#fde68a}.kpi.k2 b{color:#a16207}
+.kpi.k3{background:#e0f2fe;border-color:#bae6fd}.kpi.k3 b{color:#0369a1}
+.kpi.k4{background:#dcfce7;border-color:#bbf7d0}.kpi.k4 b{color:#15803d}
+.kpi.k5{background:#ede9fe;border-color:#ddd6fe}.kpi.k5 b{color:#6d28d9}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 14px;font-size:17px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{padding:7px 15px;border-radius:999px;background:var(--panel2);color:var(--mute);cursor:pointer;font-size:14px;font-weight:600}
+.tab:hover{background:var(--lilac);color:var(--ink)}
+.tab.on{background:linear-gradient(135deg,#ff8a1f,var(--pink));color:#fff;box-shadow:0 5px 14px rgba(236,72,153,.25)}
+input[type=search],select{background:#fff;border:1.5px solid var(--line);border-radius:999px;color:var(--ink);padding:9px 16px;min-width:220px;font:inherit}
+select{min-width:0;padding-right:12px;border-radius:14px}
+input[type=search]:focus,select:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 4px rgba(124,58,237,.12)}
+button{font:inherit;font-weight:600;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:9px 18px;cursor:pointer;transition:transform .08s,box-shadow .15s,border-color .15s}
+button:hover{border-color:var(--accent2);transform:translateY(-1px);box-shadow:0 6px 16px rgba(124,58,237,.14)}
+button:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+button.primary{background:linear-gradient(135deg,#ff8a1f,var(--pink));color:#fff;border:none;box-shadow:0 7px 18px rgba(236,72,153,.28)}
+button.primary:hover{box-shadow:0 9px 22px rgba(236,72,153,.38)}
 button.ghost{background:transparent}
 table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-tr:hover td{background:rgba(139,92,246,.06)}
-.thumb{width:54px;height:96px;border-radius:8px;object-fit:cover;background:linear-gradient(160deg,#7c3aed,#f59e0b);display:block}
-.ttl{font-weight:700;max-width:380px}.ttl small{display:block;color:var(--mute);font-weight:400;margin-top:2px}
-.pill{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
-.s-awaiting{color:var(--warn);border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.1)}
-.s-approved{color:var(--info);border-color:rgba(96,165,250,.5);background:rgba(96,165,250,.1)}
-.s-scheduled{color:#c4b5fd;border-color:rgba(196,181,253,.5);background:rgba(139,92,246,.12)}
-.s-live{color:var(--ok);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1)}
-.s-created{color:var(--mute);border-color:var(--line);background:var(--panel2)}
-.s-backup{color:#94a3b8;border-color:var(--line);background:transparent}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:700;font-size:13px}
+tr:hover td{background:#faf8ff}
+.thumb{width:56px;height:100px;border-radius:12px;object-fit:cover;background:linear-gradient(160deg,#7c3aed,#f59e0b);display:block;box-shadow:0 3px 10px rgba(30,26,60,.15)}
+.ttl{font-weight:700;max-width:400px}.ttl small{display:block;color:var(--mute);font-weight:500;margin-top:2px;font-size:12.5px}
+.pill{display:inline-block;font-size:12.5px;padding:3px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap;font-weight:700}
+.s-awaiting{background:var(--warnbg);color:var(--warn)}
+.s-approved{background:var(--infobg);color:var(--info)}
+.s-scheduled{background:var(--lilac);color:#6d28d9}
+.s-live{background:var(--okbg);color:var(--ok)}
+.s-created{background:#f1f5f9;color:#475569}
+.s-backup{background:transparent;border-color:var(--line);color:#64748b}
 .muted{color:var(--mute)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.slot{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--panel2);margin-bottom:8px}
-.slot b{font-size:20px;color:var(--accent);min-width:64px}
-.log{font:12px/1.6 ui-monospace,Consolas,monospace;color:#d6d3f5;white-space:pre-wrap;max-height:420px;overflow:auto;background:#0b0820;border-radius:12px;padding:12px}
-.modal{position:fixed;inset:0;background:rgba(5,3,15,.75);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.slot{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:16px;background:var(--panel2);margin-bottom:10px}
+.slot > b{font-size:20px;color:var(--accent2);min-width:66px;font-weight:800}
+.slot div > b{font-size:15.5px;color:var(--ink);font-weight:700}
+.log{font:12.5px/1.65 ui-monospace,Consolas,monospace;color:#e8e4ff;white-space:pre-wrap;max-height:430px;overflow:auto;background:#241f4a;border-radius:16px;padding:14px}
+.modal{position:fixed;inset:0;background:rgba(30,26,60,.5);display:none;align-items:center;justify-content:center;z-index:9;padding:20px;backdrop-filter:blur(3px)}
 .modal.open{display:flex}
-.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;max-width:520px;width:100%}
-.modal video{width:100%;max-height:75vh;border-radius:12px;background:#000}
-.empty{padding:30px;text-align:center;color:var(--mute)}
-.attn{display:grid;gap:8px}
-.a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid}
-.a.bad{background:rgba(251,113,133,.1);border-color:rgba(251,113,133,.5);color:#fecdd3}
-.a.warn{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.5);color:#fde68a}
-.a.info{background:rgba(96,165,250,.08);border-color:rgba(96,165,250,.35);color:#bfdbfe}
-.a.ok{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.4);color:#a7f3d0}
+.modal .box{background:#fff;border:1px solid var(--line);border-radius:24px;padding:18px;max-width:540px;width:100%;box-shadow:0 20px 60px rgba(30,26,60,.3)}
+.modal video{width:100%;max-height:75vh;border-radius:16px;background:#000}
+.empty{padding:34px;text-align:center;color:var(--mute)}
+.attn{display:grid;gap:10px}
+.a{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:16px;border:1px solid;font-weight:600}
+.a::before{font-size:19px;flex:none}
+.a.bad{background:var(--badbg);border-color:#fda4af;color:#9f1239}.a.bad::before{content:"⛔"}
+.a.warn{background:var(--warnbg);border-color:#fcd34d;color:#92400e}.a.warn::before{content:"⚠️"}
+.a.info{background:var(--infobg);border-color:#93c5fd;color:#1e40af}.a.info::before{content:"💡"}
+.a.ok{background:var(--okbg);border-color:#86efac;color:#166534}.a.ok::before{content:"✅"}
 .a button{margin-left:auto;white-space:nowrap}
-.steps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
-.st{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:var(--panel2)}
-.st.done{color:#a7f3d0;border-color:rgba(52,211,153,.5)}
-.st.run{color:#fde68a;border-color:rgba(251,191,36,.6)}
-.st.fail{color:#fecdd3;border-color:rgba(251,113,133,.6)}
-.btns{display:flex;gap:8px;flex-wrap:wrap}
-.page{display:none}.page.on{display:grid;gap:18px}
-@media(max-width:1000px){.app{grid-template-columns:1fr}aside{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.st{font-size:12.5px;padding:4px 11px;border-radius:999px;color:var(--mute);background:var(--panel2);font-weight:600}
+.st.done{background:var(--okbg);color:var(--ok)}.st.done::before{content:"✓ "}
+.st.run{background:var(--warnbg);color:var(--warn)}.st.run::before{content:"⏳ "}
+.st.fail{background:var(--badbg);color:var(--bad)}.st.fail::before{content:"✕ "}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.sc{display:grid;grid-template-columns:140px 1fr;gap:18px;padding:16px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.sc img,.sc .ph{width:140px;aspect-ratio:9/16;border-radius:14px;object-fit:cover;background:linear-gradient(160deg,#7c3aed,#f59e0b);display:block;box-shadow:0 3px 10px rgba(30,26,60,.15)}
+.sc h4{margin:0 0 6px;font-size:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sc .nar{font-size:14.5px;color:var(--ink);margin:4px 0 6px;font-weight:600}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-size:13.5px;margin-top:8px}
+.kv>span:nth-child(odd){color:var(--mute);font-weight:600}
+.pr{white-space:pre-wrap;font-size:12.5px;background:#f8f6ff;border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0 0;color:var(--ink)}
+details summary{cursor:pointer;color:var(--accent2);font-size:13.5px;margin-top:10px;font-weight:700}
+.scenes{display:grid;gap:14px}
+.vt{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--lilac);color:#6d28d9;font-weight:700}
+.badge-sb{margin-left:8px;font-size:11.5px;padding:2px 10px;border-radius:999px;color:#6d28d9;background:var(--lilac);vertical-align:middle;font-weight:700}
+.page{display:none}.page.on{display:grid;gap:20px}
+@media(max-width:1000px){.app{grid-template-columns:1fr}aside{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.sc{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -88,6 +117,7 @@ tr:hover td{background:rgba(139,92,246,.06)}
     <nav class="nav">
       <a data-p="overview" class="on">Overview</a>
       <a data-p="library">Video library <span class="n" id="n-lib">0</span></a>
+      <a data-p="storyboard">Storyboard <span class="n" id="n-sb">0</span></a>
       <a data-p="approvals">Approvals <span class="n" id="n-app">0</span></a>
       <a data-p="schedule">Schedule</a>
       <a data-p="logs">Activity log</a>
@@ -110,6 +140,10 @@ tr:hover td{background:rgba(139,92,246,.06)}
           <div class="card" id="run-card"></div>
           <div class="card" id="channel-card"></div>
         </div>
+        <div class="grid2">
+          <div class="card" id="sb-card"></div>
+          <div class="card" id="usage-card"></div>
+        </div>
         <div class="kpis" id="kpis"></div>
         <div class="grid2">
           <div class="card"><h2>Latest videos</h2><div id="latest"></div></div>
@@ -130,6 +164,11 @@ tr:hover td{background:rgba(139,92,246,.06)}
           </table>
           <div class="empty" id="empty" style="display:none">No videos in this view.</div>
         </div>
+      </section>
+
+      <!-- STORYBOARD -->
+      <section class="page" id="p-storyboard">
+        <div id="sb-body"></div>
       </section>
 
       <!-- APPROVALS -->
@@ -188,7 +227,7 @@ const thumb = (v) => v.cover ? `<img class="thumb" src="${media(v.cover)}" alt="
 function show(p){
   document.querySelectorAll('.nav a[data-p]').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
   document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
-  $('title').textContent = {overview:'Overview',library:'Video library',approvals:'Approvals',schedule:'Schedule',logs:'Activity log',pipeline:'Pipeline'}[p];
+  $('title').textContent = {overview:'Overview',library:'Video library',storyboard:'Storyboard',approvals:'Approvals',schedule:'Schedule',logs:'Activity log',pipeline:'Pipeline'}[p];
   location.hash = p;
 }
 document.querySelectorAll('.nav a[data-p]').forEach(a=>a.onclick=()=>show(a.dataset.p));
@@ -205,7 +244,7 @@ function renderRows(){
   $('rows').innerHTML = list.map(v => `
     <tr>
       <td>${thumb(v)}</td>
-      <td class="ttl">${esc(v.title)}<small>${esc(v.episode)} · ${esc(v.id)}</small></td>
+      <td class="ttl">${esc(v.title)}${v.variant === 'storyboard' ? '<span class="badge-sb">Storyboard</span>' : ''}<small>${esc(v.episode)} · ${esc(v.id)}</small></td>
       <td>${pill(v.status)}</td>
       <td>${fmtLen(v.seconds)}</td>
       <td>${v.sizeMB} MB</td>
@@ -285,6 +324,95 @@ async function cmd(c){
 const STEPS = ['research','hooks','strategy','script','factcheck','style','storyboard','video','framecheck','cover','approval','publish'];
 let health = null;
 
+// ---------- Storyboard mode (Phase 1) ----------
+let sbList = [], sbOpen = null, sbDetail = null, usage = null, lastSbKey = '';
+const FREE = ['mock', 'local'];
+const kv = (pairs) => '<div class="kv">' + pairs.filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== '' && !(Array.isArray(v) && !v.length)).map(([k, v]) => `<span>${esc(k)}</span><span>${esc(Array.isArray(v) ? v.join(', ') : v)}</span>`).join('') + '</div>';
+
+function renderSbCard(){
+  const on = !!state?.config?.storyboard, ip = state?.config?.imageProvider || 'mock', vp = state?.config?.videoProvider || 'mock';
+  const tag = (p) => esc(p) + (FREE.includes(p) ? ' (free)' : ' (PAID, check cost)');
+  $('sb-card').innerHTML = `<h2>Storyboard mode <span class="pill ${on ? 's-live' : 's-created'}">${on ? 'ON' : 'OFF'}</span></h2>
+    <div class="muted" style="font-size:13px;margin-bottom:10px">${on ? 'New videos are planned scene by scene, then built by the visual engine. Approval and publishing are unchanged.' : 'New videos use the standard renderer. Turn this on to plan each video scene by scene (camera, lighting, characters, prompts).'}</div>
+    ${kv([['Images', tag(ip)], ['Video clips', tag(vp)], ['Storyboards made', sbList.length]])}
+    <div class="btns" style="margin-top:12px"><button class="${on ? '' : 'primary'}" onclick="toggleSb(${!on})">${on ? 'Turn off' : 'Turn on'}</button>${sbList.length ? `<button onclick="show('storyboard')">Open storyboards</button>` : ''}</div>`;
+}
+
+function renderUsage(){
+  const u = usage, rows = u?.rows || [];
+  $('usage-card').innerHTML = '<h2>Provider usage</h2>' + (rows.length
+    ? `<table><thead><tr><th>Provider</th><th>Calls</th><th>Cache hits</th><th>Est. cost</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.key)}</td><td>${r.calls}</td><td>${r.cacheHits}</td><td>$${(r.estimatedCostUSD || 0).toFixed(2)}</td></tr>`).join('')}</tbody></table>
+       <div class="a ${(u.totalCostUSD || 0) === 0 ? 'ok' : 'warn'}" style="margin-top:10px">${(u.totalCostUSD || 0) === 0 ? 'Everything so far is free (mock and local providers).' : 'Estimated spend: $' + u.totalCostUSD.toFixed(2)}</div>`
+    : '<div class="empty" style="padding:14px">No image or video provider has been used yet. Mock and local providers are free; no paid provider is connected.</div>');
+}
+
+function renderStoryboardPage(){
+  $('n-sb').textContent = sbList.length;
+  if (!sbList.length) {
+    $('sb-body').innerHTML = `<div class="card"><h2>No storyboards yet</h2>
+      <p class="muted">A storyboard is a scene-by-scene plan for a video: camera, lighting, characters, image prompts and transitions.</p>
+      <p>To make one: turn on <b>Storyboard mode</b> on the Overview page, then click <b>New video</b>. To try it on an existing script without publishing anything, run <code>node dev/storyboard-e2e.mjs e02</code>.</p></div>`;
+    return;
+  }
+  const d = sbDetail;
+  const pickers = `<select onchange="openSb(this.value)">${sbList.map((s) => `<option value="${esc(s.episode)}" ${s.episode === sbOpen ? 'selected' : ''}>${esc(s.episode)} · ${esc(s.title || '')}</option>`).join('')}</select>`;
+  if (!d || d.error) { $('sb-body').innerHTML = `<div class="card"><div class="toolbar">${pickers}</div><div class="a bad">${esc(d?.error || 'Loading…')}</div></div>`; return; }
+  const sb = d.storyboard, v = d.validation, busy = new Set(d.regenerating || []);
+  const banner = v.valid
+    ? `<div class="a ok">Valid. This storyboard passed every check${v.warnings.length ? ` (${v.warnings.length} warning${v.warnings.length > 1 ? 's' : ''})` : ''}.</div>`
+    : `<div class="a bad">Not valid: ${esc(v.errors.slice(0, 3).join(' · '))}</div>`;
+  const warns = v.warnings.length ? `<div class="a warn" style="margin-top:10px"><span>${v.warnings.map((w) => esc(w)).join('<br>')}</span></div>` : '';
+  const chars = (sb.characters || []).map((c) => `<div class="slot" style="align-items:flex-start"><b style="font-size:14px;min-width:90px">${esc(c.name)}</b><div style="font-size:12.5px"><span class="muted">${esc(c.id)} · ${esc(c.kind || '')}</span><br>${esc(c.appearance)}${c.wardrobe ? '<br><span class="muted">Wardrobe:</span> ' + esc(c.wardrobe) : ''}</div></div>`).join('');
+  const scenes = sb.scenes.map((sc, i) => {
+    const fr = d.frames[i];
+    return `<div class="sc">
+      ${fr ? `<img src="${media(fr)}&v=${d.stamp}" alt="${esc(sc.sceneId)}">` : '<div class="ph"></div>'}
+      <div>
+        <h4>${esc(sc.sceneId)} <span class="vt">${esc(sc.visualType)}</span><span class="muted" style="font-size:12px;font-weight:400">${sc.duration}s · lines ${sc.lineRange[0]}${sc.lineRange[1] !== sc.lineRange[0] ? '-' + sc.lineRange[1] : ''} · ${esc(sc.transition || 'cut')}</span></h4>
+        <div class="nar">${esc(sc.narration)}</div>
+        <div class="muted" style="font-size:12.5px">${esc(sc.visualDescription)}</div>
+        ${kv([['Camera', [sc.camera?.angle, sc.camera?.movement].filter(Boolean).join(' · ')], ['Lighting', sc.lighting], ['Environment', sc.environment], ['Characters', sc.characterReferences], ['Animation', [sc.animation?.type, sc.animation?.pose && 'pose: ' + sc.animation.pose].filter(Boolean).join(' · ')], ['Music mood', sc.musicMood], ['Sound effects', sc.soundEffects], ['Continuity', sc.continuityNotes]])}
+        ${(sc.imagePrompt || sc.videoPrompt || sc.negativePrompt || sc.motion) ? `<details><summary>Prompts and motion data</summary>
+          ${sc.imagePrompt ? `<div class="muted" style="font-size:12px;margin-top:6px">Image prompt</div><div class="pr">${esc(sc.imagePrompt)}</div>` : ''}
+          ${sc.videoPrompt ? `<div class="muted" style="font-size:12px;margin-top:6px">Video prompt</div><div class="pr">${esc(sc.videoPrompt)}</div>` : ''}
+          ${sc.negativePrompt ? `<div class="muted" style="font-size:12px;margin-top:6px">Negative prompt</div><div class="pr">${esc(sc.negativePrompt)}</div>` : ''}
+          ${sc.motion ? `<div class="muted" style="font-size:12px;margin-top:6px">Motion graphics</div><div class="pr">${esc(JSON.stringify(sc.motion, null, 1))}</div>` : ''}</details>` : ''}
+        <div class="btns" style="margin-top:10px"><button ${busy.has(sc.sceneId) ? 'disabled' : ''} onclick="regen('${esc(sb.episodeId)}','${esc(sc.sceneId)}')">${busy.has(sc.sceneId) ? 'Regenerating…' : 'Regenerate this scene'}</button></div>
+      </div></div>`;
+  }).join('');
+  $('sb-body').innerHTML = `<div class="card">
+      <div class="toolbar">${pickers}<span class="pill s-scheduled">${esc(sb.contentType)}</span><span class="muted">${esc(sb.visualStyle)} · ${sb.scenes.length} scenes · ${sb.totalSeconds}s · ${esc(sb.aspectRatio)} ${esc(sb.resolution)}</span>
+        ${d.video ? `<button style="margin-left:auto" onclick="previewPath('${esc(d.video).replace(/\\/g, '\\\\')}','${esc(sb.title || sb.episodeId)}')">Play storyboard video</button>` : ''}</div>
+      ${sb.styleNotes ? `<div class="muted" style="font-size:12.5px;margin-bottom:10px">${esc(sb.styleNotes)}</div>` : ''}
+      ${banner}${warns}
+    </div>
+    ${chars ? `<div class="card"><h2>Characters (kept consistent across scenes)</h2>${chars}</div>` : ''}
+    <div class="scenes">${scenes}</div>`;
+}
+
+async function openSb(ep){
+  sbOpen = ep; lastSbKey = '';
+  sbDetail = await fetch('/api/storyboard?ep=' + encodeURIComponent(ep)).then((r) => r.json()).catch(() => null);
+  renderStoryboardPage();
+}
+async function regen(ep, scene){
+  if (!confirm(`Regenerate ${scene} of ${ep}? Only this scene is rebuilt (free mock providers). The other scenes are reused.`)) return;
+  const j = await fetch(`/api/storyboard/regenerate?ep=${encodeURIComponent(ep)}&scene=${encodeURIComponent(scene)}`, { method: 'POST' }).then((r) => r.json());
+  if (j.error) return alert(j.error);
+  await openSb(ep);
+  for (let i = 0; i < 20; i++) { await new Promise((r) => setTimeout(r, 3000)); await openSb(ep); if (!(sbDetail?.regenerating || []).length) break; }
+}
+async function toggleSb(on){
+  if (!confirm(on ? 'Turn storyboard mode ON? The next new video will be planned scene by scene. It uses free placeholder images.' : 'Turn storyboard mode OFF? New videos will use the standard renderer.')) return;
+  const j = await fetch('/api/config/storyboard?enabled=' + on, { method: 'POST' }).then((r) => r.json());
+  if (j.error) alert(j.error);
+  await refresh();
+}
+function previewPath(path, title){
+  $('m-title').textContent = title; $('m-video').src = media(path); $('m-actions').innerHTML = '';
+  $('modal').classList.add('open');
+}
+
 function renderAttention(){
   const items = [], k = state?.keys || {}, run = state?.run || {};
   if (health && health.match === false) items.push(['bad', 'The saved YouTube login is for "' + health.login.title + '", not "' + health.expected.title + '". Uploads would go to the wrong channel. Sign in again with the right account.']);
@@ -326,12 +454,19 @@ function renderChannel(){
 }
 
 async function refresh(){
-  const [l, s, h] = await Promise.all([fetch('/api/library').then(r=>r.json()), fetch('/api/state').then(r=>r.json()), fetch('/api/health').then(r=>r.json()).catch(()=>null)]);
-  lib = l; state = s; health = h;
-  renderFilters(); renderRows(); renderAttention(); renderRunCard(); renderChannel(); renderOverview(); renderApprovals(); renderSchedule(); renderChrome();
+  const [l, s, h, sl, us] = await Promise.all([fetch('/api/library').then(r=>r.json()), fetch('/api/state').then(r=>r.json()), fetch('/api/health').then(r=>r.json()).catch(()=>null),
+    fetch('/api/storyboards').then(r=>r.json()).catch(()=>[]), fetch('/api/usage').then(r=>r.json()).catch(()=>null)]);
+  lib = l; state = s; health = h; sbList = Array.isArray(sl) ? sl : []; usage = us;
+  if (sbList.length) {
+    if (!sbList.some((x) => x.episode === sbOpen)) sbOpen = sbList[0].episode;
+    sbDetail = await fetch('/api/storyboard?ep=' + encodeURIComponent(sbOpen)).then((r) => r.json()).catch(() => null);
+  } else { sbOpen = null; sbDetail = null; }
+  renderFilters(); renderRows(); renderAttention(); renderRunCard(); renderChannel(); renderSbCard(); renderUsage(); renderOverview(); renderApprovals(); renderSchedule(); renderChrome();
+  const key = JSON.stringify([sbOpen, sbList.length, sbDetail?.stamp, sbDetail?.regenerating, sbDetail?.validation?.valid]); // re-draw only when something changed, so the page does not jump
+  if (key !== lastSbKey) { lastSbKey = key; renderStoryboardPage(); }
 }
 $('q').addEventListener('input', renderRows);
-const start = (location.hash||'#overview').slice(1); show(['overview','library','approvals','schedule','pipeline','logs'].includes(start)?start:'overview');
+const start = (location.hash||'#overview').slice(1); show(['overview','library','storyboard','approvals','schedule','pipeline','logs'].includes(start)?start:'overview');
 refresh(); setInterval(refresh, 15000);
 </script>
 </body>
