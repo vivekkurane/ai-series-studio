@@ -1,4 +1,4 @@
-# tech-shorts: the video engine
+# video-engine: the video engine
 
 A small ffmpeg renderer that turns a script into a vertical Hindi Short. It is driven by the agent, and you can also run it by hand.
 
@@ -33,6 +33,20 @@ Other steps, if you need them alone:
 node scripts/make-voice.mjs e01   # voice only
 node scripts/sheet.mjs e01        # rebuild the contact sheet
 ```
+
+### Storyboard mode
+
+`visual-engine.mjs` builds a video from a validated storyboard (see the main README). `storyboard.mjs` and `direction.mjs` hold the schema helpers and the visual rules for each content type, `providers/` holds the image and video provider interfaces (free mocks only), and `mascot.mjs` adds extra Dhun poses from `src/poses/*.svg`. Output goes to `out/<episode>/storyboard/`. The standard renderer (`render.mjs`) is unchanged.
+
+### Music clips
+
+Turn any audio file into an audio-reactive video (clip, title, credit line, dancing mascot, waveform and frequency bars):
+
+```powershell
+node scripts/music-video.mjs song.mp3 --start 30 --length 30 --title "Song title" --credit "Artist, licence" --name my-clip
+```
+
+Output goes to `out/music/<name>/`. **Only use audio you have the rights to**: your own, AI-generated music with a commercial licence, or royalty-free / Creative Commons tracks (and add the required credit). Do not use commercial songs: YouTube will claim, mute or block the video and can issue strikes.
 
 A line may use `[spoken|SHOWN]` when the spoken form differs from the written one, for example `[nineteen eighty one|1981]`.
 

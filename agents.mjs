@@ -12,7 +12,7 @@ import * as tg from "./lib/telegram.mjs";
 const prompt = (name, vars) =>
   readFileSync(join(ROOT, "prompts", name + ".md"), "utf8").replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? "");
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
-const P = () => resolve(ROOT, cfg().video.project); // tech-shorts folder
+const P = () => resolve(ROOT, cfg().video.project); // video-engine folder
 const scriptsPath = () => join(P(), "src/scripts.json");
 const words = (lines) => lines.join(" ").replace(/\[([^|\]]+)\|[^\]]+\]/g, "$1").split(/\s+/).filter(Boolean).length;
 const shown = (lines) => lines.map((l, i) => `${i}: ${l}`).join("\n");
@@ -117,13 +117,22 @@ export async function hooks(s) {
 }
 
 // 3. STRATEGY: content map + lessons + outliers -> today's topic
+// Pillars the engine can make today (config.json "pillars"); the rest are listed so the model knows what is out of reach.
+function pillarsText() {
+  const all = cfg().pillars || [];
+  const NL = String.fromCharCode(10);
+  const ok = all.filter((p) => p.available).map((p) => `- ${p.name}: ${p.brief}`).join(NL);
+  const no = all.filter((p) => !p.available).map((p) => `- ${p.name} (not available yet, do NOT pick)`).join(NL);
+  return ok ? ok + (no ? NL + no : "") : "(no pillars configured)";
+}
+
 export async function strategy(s) {
   const map = contentMap.get();
-  const r = await ask(prompt("strategy", { channel: cfg().channel, niche: cfg().niche, audience: cfg().audience,
+  const r = await ask(prompt("strategy", { channel: cfg().channel, niche: cfg().niche, audience: cfg().audience, pillars: pillarsText(),
     map: map.map((m) => `- [${m.status}] ${m.topic}${m.proof ? " | proof: " + m.proof : ""}`).join("\n"),
     lessons: lessons.get().map((l) => "- " + l.lesson).join("\n") || "(none yet)",
     outliers: (s.outliers || []).map((o) => `- ${o.title} (${o.multiple}x)`).join("\n") || "(no research today)", ours: ourPerformance() }), {
-    schema: { type: "object", required: ["topic", "angle", "twist", "why"], properties: { topic: { type: "string" }, angle: { type: "string" }, twist: { type: "string" }, why: { type: "string" } } } });
+    schema: { type: "object", required: ["topic", "pillar", "angle", "twist", "why"], properties: { topic: { type: "string" }, pillar: { type: "string" }, angle: { type: "string" }, twist: { type: "string" }, why: { type: "string" } } } });
   s.topic = r;
   const m = map.find((x) => x.topic.toLowerCase() === r.topic.toLowerCase());
   if (m) m.status = "today"; else map.push({ topic: r.topic, status: "today", added: s.date });
@@ -173,12 +182,9 @@ export function style(s) {
   s.note(`style: ${s.style.name}`);
 }
 
-// 7. VIDEO: register the episode, then Claude Code builds it in tech-shorts exactly like e01-e40
-export async function video(s) {
-  // Fail early and clearly if the companion engine is not installed (it only has src/scripts.json otherwise).
-  if (!existsSync(join(P(), "scripts/sheet.mjs")) || !existsSync(join(P(), "scripts/make-voice.mjs"))) {
-    throw new Error(`tech-shorts engine not found at ${P()} (expected scripts/sheet.mjs and scripts/make-voice.mjs). Copy the engine there, then rerun.`);
-  }
+// 7. VIDEO: register the episode, then Claude Code builds it in video-engine exactly like e01-e40
+// Episode id (e01, e02, ...) and its entry in video-engine/src/scripts.json. Used by the video step and the storyboard step.
+function registerEpisode(s) {
   const S = readJSON(scriptsPath(), {});
   if (!s.episode) {
     const nums = Object.keys(S).map((k) => +k.slice(1)).filter(Number.isFinite); const n = nums.length ? Math.max(...nums) + 1 : 1;
@@ -186,9 +192,71 @@ export async function video(s) {
   }
   S[s.episode] = { slug: s.script.slug, title: s.script.title, lines: s.script.lines };
   writeJSON(scriptsPath(), S);
-  s.note(`video: ${s.episode} added to tech-shorts/src/scripts.json, building (this takes a while)...`);
+}
+const engine = (file) => import(pathToFileURL(join(P(), "scripts", file)).href);
+
+// 6b. STORYBOARD (optional). A scene-by-scene visual plan made from the finished script and the real voice timings.
+// Off unless config.storyboard.enabled is true, so the standard renderer stays the default path.
+export async function storyboard(s) {
+  const sbc = cfg().storyboard || {};
+  if (!sbc.enabled) return s.note("storyboard: off (config.storyboard.enabled is false), using the standard renderer");
+  if (!existsSync(join(P(), "scripts/storyboard.mjs"))) throw new Error("storyboard engine files are missing from the video engine folder");
+  try {
+    registerEpisode(s);
+    const [{ makeVoice }, SB, DIR, { checkStoryboard }] = await Promise.all([engine("make-voice.mjs"), engine("storyboard.mjs"), engine("direction.mjs"), import("./lib/quality-manager.mjs")]);
+    const lines = s.script.lines, pillar = s.topic?.pillar || "";
+    const lineSeconds = await makeVoice(s.episode); // free, and cached when the voice already exists
+    const contentType = DIR.contentTypeFor(pillar);
+    const ctx = { episodeId: s.episode, lineCount: lines.length, lineSeconds, padSeconds: SB.PAD, tolerance: sbc.durationTolerance ?? 0.1, maxSeconds: sbc.maxSeconds ?? 120 };
+    const repairs = sbc.maxRepairs ?? 1;
+    let repair = "", built, result;
+    for (let attempt = 0; attempt <= repairs; attempt++) {
+      const vars = SB.promptVars({ title: s.script.title, topic: s.topic?.topic, contentType, pillar, lines, lineSeconds });
+      const plan = await ask(prompt("storyboard", { ...vars, repair }), { schema: SB.planSchema(), system: "You are a film director and cinematographer. Be concrete and keep characters consistent." });
+      built = SB.assembleStoryboard({ episodeId: s.episode, title: s.script.title, contentType, pillar, lines, lineSeconds, plan });
+      result = checkStoryboard(built.storyboard, ctx);
+      built.adjustments.forEach((a) => s.note("storyboard: " + a));
+      if (result.valid) break;
+      s.note(`storyboard: attempt ${attempt + 1} had ${result.errors.length} problem(s)${attempt < repairs ? ", asking once to repair it" : ""}`);
+      repair = "\nYour previous plan had these problems. Fix them:\n" + result.errors.slice(0, 8).map((e) => "- " + e).join("\n");
+    }
+    if (!result.valid) throw new Error("storyboard stayed invalid: " + result.errors.slice(0, 3).join("; "));
+    result.warnings.forEach((w) => s.note("storyboard warning: " + w));
+    s.storyboardFile = SB.saveStoryboard(built.storyboard, join(P(), "out"));
+    s.save();
+    s.note(`storyboard: ${built.storyboard.scenes.length} scenes, ${built.storyboard.totalSeconds}s, ${contentType}`);
+  } catch (e) {
+    if (sbc.fallbackOnError === false) throw e;
+    s.storyboardFile = null; s.save();
+    s.note(`storyboard failed (${e.message.slice(0, 160)}). Using the standard renderer; nothing existing was changed.`);
+  }
+}
+
+// Storyboard mode: validate again (a hand-edited file must not reach the renderer), then let the visual engine build the video.
+async function videoFromStoryboard(s) {
+  const sbc = cfg().storyboard || {};
+  const [VE, SB, { checkStoryboard, assertValid }] = await Promise.all([engine("visual-engine.mjs"), engine("storyboard.mjs"), import("./lib/quality-manager.mjs")]);
+  const sb = SB.loadStoryboard(s.storyboardFile);
+  const voiceDir = join(P(), "out", s.episode, "voice");
+  const lineSeconds = readJSON(join(voiceDir, "timing.json"), { durations: [] }).durations;
+  assertValid(checkStoryboard(sb, { episodeId: s.episode, lineCount: s.script.lines.length, lineSeconds, padSeconds: SB.PAD, tolerance: sbc.durationTolerance ?? 0.1, maxSeconds: sbc.maxSeconds ?? 120 }), "storyboard");
+  s.note(`video: ${s.episode} building from the storyboard (${sb.scenes.length} scenes, providers: ${sbc.imageProvider || "mock"} / ${sbc.videoProvider || "mock"})...`);
+  const r = await VE.renderStoryboard({ storyboard: sb, slug: s.script.slug, voiceDir, outDir: join(P(), "out"), imageProvider: sbc.imageProvider || "mock", videoProvider: sbc.videoProvider || "mock", ledgerFile: join(DATA, "provider-usage.json") });
+  s.videoFile = r.videoFile; s.coverFile = r.coverFile; s.reviewFile = r.reviewFile;
+  s.save();
+  s.note(`video: ${s.episode} rendered from the storyboard, ${(statSync(s.videoFile).size / 1e6).toFixed(1)} MB`);
+}
+
+export async function video(s) {
+  // Fail early and clearly if the companion engine is not installed (it only has src/scripts.json otherwise).
+  if (!existsSync(join(P(), "scripts/sheet.mjs")) || !existsSync(join(P(), "scripts/make-voice.mjs"))) {
+    throw new Error(`video-engine engine not found at ${P()} (expected scripts/sheet.mjs and scripts/make-voice.mjs). Copy the engine there, then rerun.`);
+  }
+  registerEpisode(s);
+  if (s.storyboardFile && existsSync(s.storyboardFile)) return videoFromStoryboard(s); // storyboard mode (config.storyboard.enabled)
+  s.note(`video: ${s.episode} added to video-engine/src/scripts.json, building (this takes a while)...`);
   const flags = Object.keys(s.style.flags).length ? `Set these EpisodeDef flags: ${JSON.stringify(s.style.flags)}.` : "No experiment flags.";
-  // Render with the tech-shorts engine: voice, scenes, MP4, cover and contact sheet.
+  // Render with the video-engine engine: voice, scenes, MP4, cover and contact sheet.
   const { render } = await import(pathToFileURL(join(P(), "scripts/render.mjs")).href);
   const r = await render(s.episode);
   s.videoFile = r.videoFile;
@@ -199,6 +267,11 @@ export async function video(s) {
 
 // 8. FRAME CHECK: rebuild and confirm the contact sheet (automatic check only; no AI visual review)
 export async function framecheck(s) {
+  if (s.reviewFile && !s.frameChecked) { // storyboard mode: the visual engine already made the contact sheet
+    if (!existsSync(s.reviewFile)) throw new Error("storyboard contact sheet is missing");
+    s.frameChecked = true; s.save();
+    return s.note("framecheck: storyboard contact sheet found");
+  }
   if (!s.frameChecked) {
     execFileSync("node", ["scripts/sheet.mjs", s.episode], { cwd: P(), stdio: "ignore" });
     if (!existsSync(join(P(), "out", s.episode, "review.jpg"))) throw new Error("contact sheet was not written");
@@ -275,7 +348,7 @@ export async function publish(s) {
   }
   for (const p of cfg().publish.platforms.filter((x) => x !== "youtube")) s.note(`publish: ${p} not connected yet (see SETUP.md), post ${s.videoFile} by hand`);
   posted.set([...posted.get(), { episode: s.episode, title: s.meta.title, topic: s.topic.topic, hook: s.script.lines[0], hookType: s.script.hookType,
-    style: s.style.name, youtubeId: s.youtubeId, postAt: at, pinnedComment: s.meta.pinnedComment }]);
+    style: s.style.name, youtubeId: s.youtubeId, postAt: at, pinnedComment: s.meta.pinnedComment, file: s.videoFile }]);
   const map = contentMap.get(), m = map.find((x) => x.status === "today" && x.topic.toLowerCase() === s.topic.topic.toLowerCase()) || map.find((x) => x.status === "today");
   if (m) { m.status = "made"; m.episode = s.episode; contentMap.set(map); }
   await tg.notify(s.manualUpload ? `Ready to upload by hand: ${s.meta.title}\n${s.manualUpload}` : `Scheduled: ${s.meta.title} (${new Date(at).toLocaleString()})`);

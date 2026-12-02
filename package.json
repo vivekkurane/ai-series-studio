@@ -6,7 +6,8 @@
   "run": "node agent.mjs run",
   "plan": "node agent.mjs plan",
   "tick": "node agent.mjs tick",
-  "status": "node agent.mjs status"
+  "status": "node agent.mjs status",
+  "test": "node --test test/"
  },
  "dependencies": {
   "@playwright/mcp": "0.0.86"

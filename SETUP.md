@@ -17,7 +17,7 @@ Then install the packages (the engine has its own):
 
 ```powershell
 npm install
-cd tech-shorts
+cd video-engine
 npm install
 cd ..
 copy .env.example .env
@@ -100,7 +100,7 @@ This registers Windows tasks: a new video at each time in `schedule.runTimes`, a
 
 | What | Where |
 |------|-------|
-| Videos, covers, contact sheets, voice | `tech-shorts/out/<episode>/` |
+| Videos, covers, contact sheets, voice | `video-engine/out/<episode>/` |
 | Runs, hook bank, lessons, posted videos | `data/` |
 | Approvals | `data/approvals/<episode>.txt` |
 | Reply drafts | `data/reply-drafts.json` |

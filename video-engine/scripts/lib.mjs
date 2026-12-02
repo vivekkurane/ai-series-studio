@@ -1,4 +1,4 @@
-// Shared helpers for the tech-shorts engine.
+// Shared helpers for the video-engine engine.
 import { readFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";

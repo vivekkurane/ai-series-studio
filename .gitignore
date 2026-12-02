@@ -1,9 +1,9 @@
 data/
 .env
 node_modules/
-# tech-shorts is our video engine: commit its code, not its outputs or installs
-tech-shorts/out/
-tech-shorts/node_modules/
-tech-shorts/src/scripts.json
+# video-engine is our video engine: commit its code, not its outputs or installs
+video-engine/out/
+video-engine/node_modules/
+video-engine/src/scripts.json
 design/*.png
 .claude/

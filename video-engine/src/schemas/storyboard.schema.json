@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AI Series Studio storyboard",
+  "type": "object",
+  "required": ["schemaVersion", "episodeId", "contentType", "visualStyle", "aspectRatio", "resolution", "language", "scenes"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "episodeId": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "contentType": { "type": "string", "enum": ["ai-news", "cinematic-story", "animation-music", "dhun-mascot"] },
+    "pillar": { "type": "string" },
+    "visualStyle": { "type": "string", "minLength": 1 },
+    "styleNotes": { "type": "string" },
+    "aspectRatio": { "type": "string", "enum": ["9:16"] },
+    "resolution": { "type": "string", "enum": ["1080x1920"] },
+    "language": { "type": "string", "minLength": 1 },
+    "totalSeconds": { "type": "number", "exclusiveMinimum": 0 },
+    "characters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "appearance"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["mascot", "human", "anime", "animal", "object"] },
+          "appearance": { "type": "string", "minLength": 1 },
+          "wardrobe": { "type": "string" },
+          "referencePose": { "type": "string" }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["sceneId", "lineRange", "duration", "narration", "visualType", "visualDescription"],
+        "properties": {
+          "sceneId": { "type": "string", "pattern": "^scene-[0-9]{3}$" },
+          "lineRange": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 0 } },
+          "duration": { "type": "number", "exclusiveMinimum": 0 },
+          "narration": { "type": "string", "minLength": 1 },
+          "subtitle": { "type": "string" },
+          "subtitles": {
+            "type": "array",
+            "items": { "type": "object", "required": ["text", "start", "end"], "properties": { "text": { "type": "string", "minLength": 1 }, "start": { "type": "number", "minimum": 0 }, "end": { "type": "number", "exclusiveMinimum": 0 } } }
+          },
+          "visualType": { "type": "string", "enum": ["motion-graphics", "ai-image", "still-animation", "character-animation", "video-clip", "mascot", "audio-reactive"] },
+          "visualDescription": { "type": "string", "minLength": 1 },
+          "imagePrompt": { "type": "string" },
+          "videoPrompt": { "type": "string" },
+          "negativePrompt": { "type": "string" },
+          "camera": {
+            "type": "object",
+            "properties": { "angle": { "type": "string" }, "movement": { "type": "string" } }
+          },
+          "lighting": { "type": "string" },
+          "environment": { "type": "string" },
+          "characterReferences": { "type": "array", "items": { "type": "string" } },
+          "animation": {
+            "type": "object",
+            "properties": { "type": { "type": "string" }, "instructions": { "type": "string" }, "pose": { "type": "string" } }
+          },
+          "motion": {
+            "type": "object",
+            "properties": {
+              "headline": { "type": "string" },
+              "stats": {
+                "type": "array",
+                "items": { "type": "object", "required": ["label", "value"], "properties": { "label": { "type": "string" }, "value": { "type": "number" } } }
+              }
+            }
+          },
+          "transition": { "type": "string", "enum": ["cut", "fade", "dissolve", "smooth-cinematic-cut", "whip", "zoom"] },
+          "soundEffects": { "type": "array", "items": { "type": "string" } },
+          "musicMood": { "type": "string" },
+          "continuityNotes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

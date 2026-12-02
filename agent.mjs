@@ -14,7 +14,7 @@ import { work, costSoFar } from "./lib/llm.mjs";
 import * as yt from "./lib/youtube.mjs";
 import * as tg from "./lib/telegram.mjs";
 
-const PIPE = ["research", "hooks", "strategy", "script", "factcheck", "style", "video", "framecheck", "cover", "approval", "publish"];
+const PIPE = ["research", "hooks", "strategy", "script", "factcheck", "style", "storyboard", "video", "framecheck", "cover", "approval", "publish"];
 const PLAN = PIPE.slice(0, 6);
 
 async function pipeline(steps, id = currentRunId()) {

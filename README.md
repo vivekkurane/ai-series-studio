@@ -23,7 +23,7 @@ Each run makes one video, end to end:
 2. **Pick hooks and a topic** that already worked, avoiding anything already made.
 3. **Write a Hindi script** (Devanagari, 12 to 16 lines, about 200 words).
 4. **Fact-check** every claim on the web, with up to two rewrites.
-5. **Render the video** with the built-in `tech-shorts` engine: Hindi voice, one scene per line, a mascot character, a cover image and a contact sheet.
+5. **Render the video** with the built-in `video-engine` engine: Hindi voice, one scene per line, a mascot character, a cover image and a contact sheet.
 6. **Wait for your approval.** Nothing is uploaded without it.
 7. **Upload to YouTube** as private, scheduled for the next free publish slot. YouTube makes it public at that time.
 8. **Follow up:** drafts comment replies, then checks results after three days.
@@ -40,7 +40,7 @@ Requirements: **Windows**, **Node.js 20+**, **Google Chrome**, **ffmpeg and ffpr
 git clone <your repo url>
 cd <repo folder>
 npm install
-cd tech-shorts
+cd video-engine
 npm install
 cd ..
 copy .env.example .env
@@ -91,12 +91,13 @@ The **channel check** compares the channel your saved login uploads to against `
 | `node agent.mjs login` | Sign in to YouTube |
 | `node agent.mjs telegram-id` | Find your Telegram chat ID |
 | `node agent.mjs schedule` | Register Windows tasks for daily runs and the 30-minute tick |
+| `npm test` | Run the automated tests (no network, no paid calls) |
 
 ---
 
-## The video engine (`tech-shorts/`)
+## The video engine (`video-engine/`)
 
-A small ffmpeg-based renderer built into this repo. Run it directly with `node scripts/render.mjs <episode>` inside `tech-shorts/`.
+A small ffmpeg-based renderer built into this repo. Run it directly with `node scripts/render.mjs <episode>` inside `video-engine/`.
 
 - **Voice:** Hindi text-to-speech (`hi-IN-SwaraNeural` by default) through Microsoft's free Edge service. Needs internet.
 - **Scenes:** one 1080x1920 scene per script line, with large Devanagari text and a title, using Mangal Bold from Windows fonts.
@@ -104,13 +105,34 @@ A small ffmpeg-based renderer built into this repo. Run it directly with `node s
 - **Output** goes to one folder per episode:
 
 ```
-tech-shorts/out/
+video-engine/out/
   e01/   e01-<slug>.mp4, e01-cover.jpg, review.jpg, voice/
   e02/   ...
   examples/
 ```
 
-Details in [`tech-shorts/README.md`](tech-shorts/README.md).
+Details in [`video-engine/README.md`](video-engine/README.md).
+
+### Storyboard mode (optional, off by default)
+
+Set `storyboard.enabled` to `true` in `config.json` and the pipeline adds a **storyboard** step after the script. A film-director prompt turns the finished Hindi script into a scene-by-scene plan (camera, lighting, characters, prompts, transitions), and the **visual engine** builds the video from it instead of the standard renderer.
+
+- The model only decides how things *look*. Narration, subtitles and durations come from your script and the real voice files.
+- Four content types get different treatment, chosen from the strategy pillar: `ai-news` (headlines, charts), `cinematic-story` (consistent characters, camera moves), `animation-music` (anime style, parallax, beat-driven), `dhun-mascot` (the existing mascot).
+- Every storyboard is validated (schema, episode id, scene ids, durations against the voice-over, required prompts, 9:16, character references, assets) before it can reach the renderer. Invalid plans get one repair attempt; if it still fails the standard renderer is used and nothing existing is changed.
+- Output goes to `video-engine/out/<episode>/storyboard/`, so existing videos are never overwritten. Approval and publishing are unchanged.
+- Image and video providers are free **mocks** (placeholder images, a motion clip made from a still). Results are cached by prompt, so only changed scenes are regenerated. Real AI providers are not connected: each must be added as its own file and approved before use. Costs are tracked in `data/provider-usage.json`.
+- This machine has no NVIDIA GPU, so local AI image or video generation is not practical. Real generation would use an API.
+
+Try it on an existing script (one Claude call, no uploads):
+
+```powershell
+node dev/storyboard-e2e.mjs e02
+node dev/storyboard-e2e.mjs e02 "AI Trends & Technology" --reuse   # re-render from the saved storyboard, no Claude call
+node video-engine/scripts/visual-engine.mjs e02 --scene scene-003 --force   # regenerate one scene
+```
+
+Add mascot poses by dropping an SVG (420x520) named after the pose into `video-engine/src/poses/`.
 
 ---
 
@@ -122,6 +144,7 @@ Everything lives in `config.json`:
 |-----|---------|
 | `channel`, `myChannel` | Channel name and `@handle`. The handle is used for the channel check |
 | `niche`, `audience` | Passed to every prompt |
+| `pillars` | Your content pillars. The topic picker only chooses pillars marked `available: true`, so it never plans a video the engine cannot make yet |
 | `research` | Search terms, channels to watch, how many pages to read, outlier multiple |
 | `script` | Target length and word range |
 | `video` | Engine folder and the voice name |
@@ -164,7 +187,7 @@ lib/
   llm.mjs  store.mjs       Claude wrapper and JSON data store
   youtube.mjs  telegram.mjs
 prompts/                   Editable agent prompts (Hindi rules live here)
-tech-shorts/               The video engine and its output
+video-engine/               The video engine and its output
 design/                    UI mockup
 data/                      Runs, hook bank, lessons, posted list (gitignored)
 ```

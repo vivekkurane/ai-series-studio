@@ -1,8 +1,17 @@
 {
  "channel": "AI-Series",
  "myChannel": "@theaiseriesindia",
- "niche": "AI news and tools, trending Hindi songs and movies, explained as short narrated videos with original commentary",
+ "niche": "AI Series: AI music, cinematic AI videos, AI trends and technology, AI creations and experiments, creative entertainment",
  "audience": "Hindi-speaking everyone (general audience, 16-35 most active)",
+
+ "pillars": [
+  { "name": "AI Trends & Technology", "brief": "Latest AI tools, innovations and trending developments, explained clearly in Hindi", "available": true },
+  { "name": "AI Creations & Experiments", "brief": "What happens when imagination meets AI: prompts, experiments, before and after", "available": true },
+  { "name": "Creative Entertainment", "brief": "Unique, inspiring or fun AI-powered stories and facts", "available": true },
+  { "name": "AI Music", "brief": "Original AI-generated songs and music experiments", "available": false },
+  { "name": "Cinematic AI Videos", "brief": "Realistic AI-generated short films, animation and visual storytelling", "available": false }
+ ],
+ "_pillars": "available:false pillars need tools the video engine does not have yet (music generation, AI video service). The strategy step only picks available pillars.",
 
  "research": {
   "mode": "browser",
@@ -11,7 +20,7 @@
   "_showBrowser": "true = you see the Chrome window while it researches",
   "_note": "Channels to always check. Leave empty and the agent discovers channels from the searches (saved in data/discovered-channels.json).",
   "channels": [],
-  "searches": ["AI tools viral shorts", "AI news this week shorts", "trending hindi songs shorts", "new movie trailer shorts", "AI music hindi shorts"],
+  "searches": ["AI tools viral shorts", "AI news this week shorts", "AI creations experiments shorts", "AI trend viral shorts", "AI music hindi shorts"],
   "maxDiscover": 4,
   "maxPages": 14,
   "lastN": 30,
@@ -29,7 +38,7 @@
  ],
 
  "video": {
-  "project": "./tech-shorts",
+  "project": "./video-engine",
   "voice": "hi-IN-SwaraNeural",
   "maxFixRounds": 2
  },
@@ -57,6 +66,18 @@
   "normalOverLast": 10,
   "hitMultiple": 3,
   "flopMultiple": 0.5
+ },
+
+ "storyboard": {
+  "enabled": false,
+  "_enabled": "false = the standard renderer makes the video (default). true = a scene-by-scene storyboard is made after the script and the visual engine builds the video from it.",
+  "imageProvider": "mock",
+  "videoProvider": "mock",
+  "_providers": "mock and local are free. A real provider needs its own file under video-engine/scripts/providers and your approval before use.",
+  "maxRepairs": 1,
+  "durationTolerance": 0.1,
+  "maxSeconds": 120,
+  "fallbackOnError": true
  },
 
  "schedule": {
