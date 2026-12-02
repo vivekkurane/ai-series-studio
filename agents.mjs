@@ -312,7 +312,8 @@ export async function approval(s) {
     s.asked = true; s.save();
   }
   const v = await tg.checkApproval(s.episode);
-  if (v === "ok") { s.approved = true; s.note("approval: approved"); }
+  if (v === "rejected") { s.rejected = true; s.note("approval: rejected, it will not be uploaded"); }
+  else if (v === "ok") { s.approved = true; s.rejected = false; s.note("approval: approved"); }
   else if (v?.startsWith("edit:")) { s.editRequest = v.slice(5); s.note("approval: edit requested: " + s.editRequest); }
   else s.note("approval: still waiting");
 }

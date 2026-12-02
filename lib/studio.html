@@ -66,6 +66,8 @@ tr:hover td{background:#faf8ff}
 .pill{display:inline-block;font-size:12.5px;padding:3px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap;font-weight:700}
 .s-awaiting{background:var(--warnbg);color:var(--warn)}
 .s-approved{background:var(--infobg);color:var(--info)}
+.s-rejected{background:#fee2e2;color:#b91c1c}
+button.danger{color:#b91c1c;border-color:#fca5a5}
 .s-scheduled{background:var(--lilac);color:#6d28d9}
 .s-live{background:var(--okbg);color:var(--ok)}
 .s-created{background:#f1f5f9;color:#475569}
@@ -237,8 +239,8 @@ details summary{cursor:pointer;color:var(--accent2);font-size:13.5px;margin-top:
 </div>
 
 <script>
-const LABEL = {awaiting:'Awaiting approval',approved:'Approved',scheduled:'Scheduled',live:'Live',created:'Created',backup:'Backup'};
-const FILTERS = [['all','All'],['awaiting','Awaiting'],['approved','Approved'],['scheduled','Scheduled'],['live','Live'],['created','Created'],['backup','Backup']];
+const LABEL = {awaiting:'Awaiting approval',rejected:'Rejected',approved:'Approved',scheduled:'Scheduled',live:'Live',created:'Created',backup:'Backup'};
+const FILTERS = [['all','All'],['awaiting','Awaiting'],['approved','Approved'],['rejected','Rejected'],['scheduled','Scheduled'],['live','Live'],['created','Created'],['backup','Backup']];
 let lib = {videos:[],stats:{},postTimes:[]}, state = null, filter = 'all';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -277,7 +279,8 @@ function renderRows(){
       <td>${v.youtubeUrl ? `<a href="${v.youtubeUrl}" target="_blank">Open on YouTube</a><div class="muted" style="font-size:12px">${v.status==='scheduled'?'goes public '+fmtDate(v.publishAt):''}</div>` : '<span class="muted">Not uploaded</span>'}</td>
       <td style="white-space:nowrap">
         <button onclick="preview('${esc(v.id)}')">Preview</button>
-        ${v.status==='awaiting' ? `<button class="primary" onclick="approve('${esc(v.episode)}')">Approve</button>` : ''}
+        ${v.status==='awaiting' || v.status==='approved' ? `<button class="danger" onclick="reject('${esc(v.episode)}')">Reject</button>` : ''}
+        ${v.status==='awaiting' || v.status==='rejected' ? `<button class="primary" onclick="approve('${esc(v.episode)}')">${v.status==='rejected'?'Approve anyway':'Approve'}</button>` : ''}
       </td>
     </tr>`).join('');
 }
@@ -303,6 +306,7 @@ function renderApprovals(){
     <div class="slot" style="align-items:center">${thumb(v)}
       <div style="flex:1;min-width:0"><b>${esc(v.title)}</b><div class="muted" style="font-size:12px">${esc(v.episode)} · ${fmtLen(v.seconds)} · made ${fmtDate(v.createdAt)}</div></div>
       <button onclick="preview('${esc(v.id)}')">Preview</button>
+      <button class="danger" onclick="reject('${esc(v.episode)}')">Reject</button>
       <button class="primary" onclick="approve('${esc(v.episode)}')">Approve</button>
     </div>`).join('') || '<div class="empty">Nothing is waiting for approval.</div>';
 }
@@ -343,7 +347,8 @@ function preview(id){
   const v = lib.videos.find(x=>x.id===id); if(!v) return;
   $('m-title').textContent = v.title;
   $('m-video').src = media(v.path);
-  $('m-actions').innerHTML = (v.status==='awaiting' ? `<button class="primary" onclick="approve('${esc(v.episode)}')">Approve</button>` : '') +
+  $('m-actions').innerHTML = (v.status==='awaiting' || v.status==='approved' ? `<button class="danger" onclick="reject('${esc(v.episode)}')">Reject</button>` : '') +
+    (v.status==='awaiting' || v.status==='rejected' ? `<button class="primary" onclick="approve('${esc(v.episode)}')">${v.status==='rejected'?'Approve anyway':'Approve'}</button>` : '') +
     (v.youtubeUrl ? `<a href="${v.youtubeUrl}" target="_blank">Open on YouTube</a>` : '') +
     `<span class="muted" style="margin-left:auto">${LABEL[v.status]} · ${fmtLen(v.seconds)} · ${v.sizeMB} MB</span>`;
   $('modal').classList.add('open');
@@ -354,6 +359,13 @@ async function approve(ep){
   if(!confirm(`Approve ${ep}? It will be uploaded (private) at its next publish slot.`)) return;
   await fetch('/api/approve?ep='+encodeURIComponent(ep),{method:'POST'});
   closeModal(); await refresh(); alert('Approved. Run "Publish check" to upload it now.');
+}
+async function reject(ep){
+  const reason = prompt(`Reject ${ep}? It will not be uploaded. Why? (optional, for your own notes)`, '');
+  if(reason === null) return;
+  const r = await fetch('/api/reject?ep='+encodeURIComponent(ep)+'&reason='+encodeURIComponent(reason),{method:'POST'}); const j = await r.json();
+  if(!r.ok){ alert(j.error || 'Could not reject.'); return; }
+  closeModal(); await refresh();
 }
 async function cmd(c){
   const r = await fetch('/api/cmd?c='+c,{method:'POST'}); const j = await r.json();

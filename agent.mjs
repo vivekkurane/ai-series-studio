@@ -37,7 +37,7 @@ async function pipeline(steps, id = currentRunId()) {
     }
     if (step === "approval" && !s.approved) {
       s.save();
-      if (s.editRequest) await applyEdit(s);
+      if (s.editRequest && !s.rejected) await applyEdit(s);
       return s; // the 30-min tick picks it up again
     }
     s.mark(step);
@@ -65,7 +65,7 @@ switch (cmd) {
     // Any run from the last 3 days that is waiting for approval or publish.
     for (const f of allRuns().slice(-6)) {
       const id = f.replace(".json", ""), s = runState(id);
-      if (Date.now() - new Date(s.date.slice(0, 10)) < 3 * 864e5 && s.done.includes("cover") && !s.done.includes("publish")) await pipeline(PIPE, id);
+      if (Date.now() - new Date(s.date.slice(0, 10)) < 3 * 864e5 && s.done.includes("cover") && !s.done.includes("publish") && !(s.episode && tg.isRejected(s.episode))) await pipeline(PIPE, id);
     }
     await A.replies().catch((e) => console.log("  reply failed: " + e.message));
     await A.analytics().catch((e) => console.log("  analytics failed: " + e.message));
