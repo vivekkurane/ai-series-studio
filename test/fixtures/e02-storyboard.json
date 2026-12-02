@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "e02",
+  "title": "Sheru Bhai AI Video Kaise Banaye? Day 44: Railway Station Scene",
+  "contentType": "ai-news",
+  "pillar": "AI Trends & Technology",
+  "visualStyle": "tech-news-motion: deep navy and near-black backgrounds with electric cyan and wa",
+  "aspectRatio": "9:16",
+  "resolution": "1080x1920",
+  "language": "Hindi",
+  "totalSeconds": 114.58,
+  "characters": [
+    {
+      "id": "sheru",
+      "name": "Sheru Bhai",
+      "kind": "human",
+      "appearance": "Fictional Indian man, about 40 years old, broad sturdy build, square jaw, warm brown skin, short black hair with a slight side part, thick black handlebar mustache with upturned tips, deep brown eyes, a small scar through the left eyebrow. Confident, slightly gruff expression.",
+      "wardrobe": "Mustard-yellow bomber jacket with a black zip over a plain white crew-neck t-shirt, dark blue jeans, brown leather boots, thin silver wristwatch on the left wrist.",
+      "referencePose": "Standing front-facing, medium shot, arms relaxed, neutral confident look, soft even lighting"
+    }
+  ],
+  "scenes": [
+    {
+      "sceneId": "scene-001",
+      "lineRange": [
+        0,
+        0
+      ],
+      "duration": 9.01,
+      "narration": "सिर्फ़ 1 prompt से बना है यह शेरू भाई का रेलवे स्टेशन क्लिप — तो तुम्हारा शेरू हर बार बदल क्यों जाता है?",
+      "subtitle": "सिर्फ़ 1 prompt से बना है यह शेरू भाई का रेलवे स्टेशन क्लिप — तो तुम्हारा शेरू हर बार बदल क्यों जाता है?",
+      "visualType": "ai-image",
+      "visualDescription": "Cinematic hero shot of Sheru Bhai standing on a busy Indian railway platform at golden hour, with a bold headline animating in over a dark tech overlay.",
+      "camera": {
+        "angle": "medium shot",
+        "movement": "slow push in"
+      },
+      "lighting": "Golden hour backlight with cyan rim light, high contrast",
+      "environment": "Indian railway platform with train, pillars, and soft haze",
+      "characterReferences": [
+        "sheru"
+      ],
+      "animation": {
+        "type": "push-in",
+        "instructions": "Slow push in with floating dust particles and a headline sliding in with bold kinetic typography.",
+        "pose": "standing confident"
+      },
+      "transition": "cut",
+      "soundEffects": [
+        "Soft whoosh on headline",
+        "Distant train horn"
+      ],
+      "musicMood": "Energetic modern tech beat, curious",
+      "continuityNotes": "Establishes Sheru Bhai: mustard bomber jacket, handlebar mustache, scar on left eyebrow. Warm amber and teal palette.",
+      "imagePrompt": "Vertical cinematic shot of a fictional Indian man about 40, broad sturdy build, square jaw, warm brown skin, short black hair, thick black handlebar mustache with upturned tips, small scar through the left eyebrow, wearing a mustard-yellow bomber jacket over a white t-shirt, dark blue jeans, brown leather boots, standing confidently on a busy Indian railway station platform, a train waiting behind him, steam, golden hour backlight, shallow depth of field, 35mm lens, high contrast, teal and amber grade, photoreal, no text",
+      "videoPrompt": "Slow push in on a mustached man in a mustard bomber jacket on a busy railway platform at golden hour, steam drifting, background commuters softly moving, cinematic.",
+      "negativePrompt": "distorted face, extra fingers, inconsistent character, text, watermark, logo, signage text, low quality, blurry, real person likeness",
+      "motion": {
+        "headline": "1 Prompt, Poora Station Clip",
+        "stats": [
+          {
+            "label": "Prompt",
+            "value": 1
+          }
+        ]
+      },
+      "subtitles": [
+        {
+          "text": "सिर्फ़ 1 prompt से बना है यह शेरू भाई का रेलवे स्टेशन क्लिप — तो तुम्हारा शेरू हर बार बदल क्यों जाता है?",
+          "start": 0,
+          "end": 9.01
+        }
+      ]
+    },
+    {
+      "sceneId": "scene-002",
+      "lineRange": [
+        1,
+        2
+      ],
+      "duration": 13.01,
+      "narration": "तुम नया सीन बनाते हो, और शेरू भाई का चेहरा बिल्कुल अलग निकल आता है। कभी मूँछें गायब, कभी जैकेट का रंग बदल गया। Nope।",
+      "subtitle": "तुम नया सीन बनाते हो, और शेरू भाई का चेहरा बिल्कुल अलग निकल आता है। कभी मूँछें गायब, कभी जैकेट का रंग बदल गया। Nope।",
+      "visualType": "still-animation",
+      "visualDescription": "Three side-by-side portrait panels of Sheru Bhai that glitch and shift: one without the mustache, one with a different jacket color, one correct. Glitch effects emphasize inconsistency, ending with a red Nope flash.",
+      "camera": {
+        "angle": "medium shot",
+        "movement": "slow push in"
+      },
+      "lighting": "Cool cyan screen glow with magenta glitch accents, high contrast",
+      "environment": "Abstract dark tech void with faint railway station silhouettes",
+      "characterReferences": [
+        "sheru"
+      ],
+      "animation": {
+        "type": "glitch-reveal",
+        "instructions": "Panels swap with RGB-split glitches. The mustache fades out on the second panel and the jacket color shifts on the third. A red flash on the final beat.",
+        "pose": "portrait variants"
+      },
+      "transition": "whip",
+      "soundEffects": [
+        "Digital glitch stutter",
+        "Error buzz on Nope"
+      ],
+      "musicMood": "Tense, glitchy, slightly comedic",
+      "continuityNotes": "Sheru's base look is the same as scene 1, but the variations intentionally show the problem. Palette shifts to cooler navy and cyan with a red flash.",
+      "imagePrompt": "Triptych-style vertical composition of three portrait panels of a fictional Indian man about 40 on a railway platform, each slightly different: the first with the thick handlebar mustache and mustard-yellow jacket, the second clean-shaven with the same face shape, the third with a dark green jacket; dark navy background with cyan glitch lines, high contrast, cinematic, no text",
+      "videoPrompt": "Three portrait panels glitching and swapping details, digital distortion, cyan and magenta light, slow push in.",
+      "negativePrompt": "text, watermark, logo, extra fingers, low quality, real person likeness, gibberish letters",
+      "motion": {
+        "headline": "Har Baar Naya Chehra?"
+      },
+      "subtitles": [
+        {
+          "text": "तुम नया सीन बनाते हो, और शेरू भाई का चेहरा बिल्कुल अलग निकल आता है।",
+          "start": 0,
+          "end": 6.69
+        },
+        {
+          "text": "कभी मूँछें गायब, कभी जैकेट का रंग बदल गया। Nope।",
+          "start": 6.69,
+          "end": 13.01
+        }
+      ]
+    },
+    {
+      "sceneId": "scene-003",
+      "lineRange": [
+        3,
+        4
+      ],
+      "duration": 18.99,
+      "narration": "आज Day 44 है। स्टेप एक: ChatGPT खोलो और बोलो, शेरू भाई का character और रेलवे स्टेशन का scene prompt दो। ChatGPT तुम्हें दो लाइनें देगा। एक character की, और एक scene की।",
+      "subtitle": "आज Day 44 है। स्टेप एक: ChatGPT खोलो और बोलो, शेरू भाई का character और रेलवे स्टेशन का scene prompt दो। ChatGPT तुम्हें दो लाइनें देगा। एक character की, और एक scene की।",
+      "visualType": "motion-graphics",
+      "visualDescription": "Step 1 card on a dark navy grid background. A stylized chat interface (generic, no logo) with two glowing prompt lines appearing: one tagged Character and one tagged Scene. The Day 44 badge pops in at the start.",
+      "camera": {
+        "angle": "high angle",
+        "movement": "slow push in"
+      },
+      "lighting": "Cyan UI glow on deep navy, clean high contrast",
+      "environment": "Abstract dark tech space with grid floor",
+      "characterReferences": [],
+      "animation": {
+        "type": "ui-build",
+        "instructions": "Day 44 badge scales in, then the chat panel types two glowing lines one after another. A counter animates to 2.",
+        "pose": "floating panels"
+      },
+      "transition": "smooth-cinematic-cut",
+      "soundEffects": [
+        "UI pop",
+        "Typing clicks",
+        "Soft ping as lines appear"
+      ],
+      "musicMood": "Upbeat instructional tech groove",
+      "continuityNotes": "Move from glitch red and magenta to the clean cyan and navy palette that carries through the tutorial scenes.",
+      "imagePrompt": "Futuristic generic chat interface floating in a dark navy space, two glowing cyan text-bar shapes without readable words, a small silhouette of a mustached man icon beside the first bar and a tiny railway platform icon beside the second, soft depth of field, grid background, high contrast, clean modern UI, no text, no logos",
+      "videoPrompt": "Floating generic chat interface with two glowing lines appearing one by one, slow push in, dark navy grid, cyan glow.",
+      "negativePrompt": "real brand logos, readable text, watermark, distorted shapes, low quality, clutter",
+      "motion": {
+        "headline": "Step 1: Prompt Banao",
+        "stats": [
+          {
+            "label": "Day",
+            "value": 44
+          },
+          {
+            "label": "Prompt lines",
+            "value": 2
+          }
+        ]
+      },
+      "subtitles": [
+        {
+          "text": "आज Day 44 है। स्टेप एक: ChatGPT खोलो और बोलो, शेरू भाई का character और रेलवे स्टेशन का scene prompt दो।",
+          "start": 0,
+          "end": 11.32
+        },
+        {
+          "text": "ChatGPT तुम्हें दो लाइनें देगा। एक character की, और एक scene की।",
+          "start": 11.32,
+          "end": 18.99
+        }
+      ]
+    },
+    {
+      "sceneId": "scene-004",
+      "lineRange": [
+        5,
+        5
+      ],
+      "duration": 5.25,
+      "narration": "character वाली लाइन कॉपी करो और अलग नोट में सेव कर लो।",
+      "subtitle": "character वाली लाइन कॉपी करो और अलग नोट में सेव कर लो।",
+      "visualType": "motion-graphics",
+      "visualDescription": "The Character line highlights in amber, a copy gesture duplicates it into a notes card, and a lock-style bookmark pin appears.",
+      "camera": {
+        "angle": "close-up",
+        "movement": "pan right"
+      },
+      "lighting": "Amber highlight against cyan ambient glow",
+      "environment": "Abstract dark tech UI space",
+      "characterReferences": [],
+      "animation": {
+        "type": "ui-build",
+        "instructions": "The amber line duplicates and slides into the notes card, then a pin icon stamps down with a small bounce.",
+        "pose": "card slide"
+      },
+      "transition": "cut",
+      "soundEffects": [
+        "Copy click",
+        "Paper-pin snap"
+      ],
+      "musicMood": "Steady instructional groove",
+      "continuityNotes": "Same navy and cyan UI world as the previous scene; amber is reserved for the character line and carries through the tutorial.",
+      "imagePrompt": "Dark navy interface scene with one glowing amber text bar lifting out of a chat panel and sliding into a separate sticky-note card with a pin icon, small mustached-man icon, cyan accents, grid background, clean high contrast, no text",
+      "videoPrompt": "Amber glowing line slides from a chat panel into a notes card and gets pinned, pan right, dark navy grid.",
+      "negativePrompt": "readable text, logos, watermark, low quality, clutter, distorted shapes",
+      "motion": {
+        "headline": "Character Line: Copy aur Save"
+      },
+      "subtitles": [
+        {
+          "text": "character वाली लाइन कॉपी करो और अलग नोट में सेव कर लो।",
+          "start": 0,
+          "end": 5.25
+        }
+      ]
+    },
+    {
+      "sceneId": "scene-005",
+      "lineRange": [
+        6,
+        7
+      ],
+      "duration": 14.04,
+      "narration": "स्टेप दो: Google Flow खोलो और पूरा prompt वहाँ पेस्ट करो। Generate दबाओ, आमतौर पर 30 सेकंड से 2 मिनट। Ding, क्लिप तैयार।",
+      "subtitle": "स्टेप दो: Google Flow खोलो और पूरा prompt वहाँ पेस्ट करो। Generate दबाओ, आमतौर पर 30 सेकंड से 2 मिनट। Ding, क्लिप तैयार।",
+      "visualType": "motion-graphics",
+      "visualDescription": "Step 2: a generic video-generation workspace (no logo) where the full prompt pastes in, a Generate button pulses, and a progress timeline sweeps from 30 seconds to 2 minutes before a ding and a thumbnail of the clip appears.",
+      "camera": {
+        "angle": "medium shot",
+        "movement": "slow push in"
+      },
+      "lighting": "Cyan UI glow with warm amber glow from the thumbnail",
+      "environment": "Abstract dark tech workspace with grid",
+      "characterReferences": [
+        "sheru"
+      ],
+      "animation": {
+        "type": "ui-build",
+        "instructions": "Prompt lines fill the box, the button pulses, a bar sweeps between 30 and 120, bar chart style, then a flash and the thumbnail reveal with a ding.",
+        "pose": "progress sweep"
+      },
+      "transition": "smooth-cinematic-cut",
+      "soundEffects": [
+        "Paste thud",
+        "Button click",
+        "Ding on completion"
+      ],
+      "musicMood": "Building anticipation, then a satisfying resolve",
+      "continuityNotes": "Same navy, cyan and amber UI palette. The thumbnail shows Sheru's mustard jacket and mustache from scene 1.",
+      "imagePrompt": "Futuristic generic video generation workspace in a dark navy space with a large prompt box filled with glowing cyan lines, a glowing Generate button shape, a horizontal progress bar, and a small cinematic railway platform thumbnail frame, clean modern UI, high contrast, no text, no logos",
+      "videoPrompt": "Generic video workspace with prompt box filling, progress bar sweeping, thumbnail revealing with a glow, slow push in.",
+      "negativePrompt": "real brand logos, readable text, watermark, low quality, clutter, distorted shapes",
+      "motion": {
+        "headline": "Step 2: Flow Mein Generate",
+        "stats": [
+          {
+            "label": "Minimum seconds",
+            "value": 30
+          },
+          {
+            "label": "Maximum seconds",
+            "value": 120
+          }
+        ]
+      },
+      "subtitles": [
+        {
+          "text": "स्टेप दो: Google Flow खोलो और पूरा prompt वहाँ पेस्ट करो।",
+          "start": 0,
+          "end": 5.97
+        },
+        {
+          "text": "Generate दबाओ, आमतौर पर 30 सेकंड से 2 मिनट। Ding, क्लिप तैयार।",
+          "start": 5.97,
+          "end": 14.04
+        }
+      ]
+    },
+    {
+      "sceneId": "scene-006",
+      "lineRange": [
+        8,
+        9
+      ],
+      "duration": 13.4,
+      "narration": "स्टेप तीन: नया scene चाहिए? character वाली लाइन वैसी की वैसी रखो। लेकिन यह वो हिस्सा है, जो ज़्यादातर लोग गलत समझते हैं।",
+      "subtitle": "स्टेप तीन: नया scene चाहिए? character वाली लाइन वैसी की वैसी रखो। लेकिन यह वो हिस्सा है, जो ज़्यादातर लोग गलत समझते हैं।",
+      "visualType": "ai-image",
+      "visualDescription": "Step 3: Sheru Bhai in the same outfit, now in a new scene setup, while a locked amber character line hovers beside him like a padlock tag. A tense look as the narrator teases the part most people get wrong.",
+      "camera": {
+        "angle": "medium shot",
+        "movement": "slow push in"
+      },
+      "lighting": "Cool blue evening light with amber hologram glow, high contrast",
+      "environment": "Railway platform edge, blue-hour, distant station lights",
+      "characterReferences": [
+        "sheru"
+      ],
+      "animation": {
+        "type": "push-in",
+        "instructions": "Slow push in; the amber padlock pulses and rotates gently.",
+        "pose": "standing, looking toward camer"
+      },
+      "transition": "dissolve",
+      "soundEffects": [
+        "Lock click",
+        "Low synth riser"
+      ],
+      "musicMood": "Mysterious, suspense building",
+      "continuityNotes": "Sheru wears the same mustard bomber jacket, white tee and jeans. The setting shifts slightly from golden hour to blue hour; the amber accent now appears as a padlock.",
+      "imagePrompt": "Vertical cinematic shot of a fictional Indian man about 40, broad sturdy build, square jaw, warm brown skin, short black hair, thick black handlebar mustache with upturned tips, small scar through the left eyebrow, mustard-yellow bomber jacket over white t-shirt, dark blue jeans, standing at a railway platform edge, a glowing amber padlock hologram floating beside him, cool blue evening light, shallow depth of field, 35mm lens, high contrast, no text",
+      "videoPrompt": "Slow push in on a mustached man in a mustard jacket at a platform edge at blue hour, a glowing amber padlock hologram floating beside him.",
+      "negativePrompt": "distorted face, extra fingers, inconsistent character, text, watermark, logo, low quality, real person likeness",
+      "motion": {
+        "headline": "Step 3: Character Line Lock Rakho"
+      },
+      "subtitles": [
+        {
+          "text": "स्टेप तीन: नया scene चाहिए? character वाली लाइन वैसी की वैसी रखो।",
+          "start": 0,
+          "end": 7.77
+        },
+        {
+          "text": "लेकिन यह वो हिस्सा है, जो ज़्यादातर लोग गलत समझते हैं।",
+          "start": 7.77,
+          "end": 13.4
+        }
+      ]
+    },
+    {
+      "sceneId": "scene-007",
+      "lineRange": [
+        10,
+        12
+      ],
+      "duration": 18.4,
+      "narration": "लोग सोचते हैं कि AI tool कमज़ोर है, इसलिए वीडियो बिगड़ता है। एक बड़ी वजह: हर बार description थोड़ा बदलना। tool की limits भी हैं। description बदलो, तो चेहरा बदल सकता है।",
+      "subtitle": "लोग सोचते हैं कि AI tool कमज़ोर है, इसलिए वीडियो बिगड़ता है। एक बड़ी वजह: हर बार description थोड़ा बदलना। tool की limits भी हैं। description बदलो, तो चेहरा बदल सकता है।",
+      "visualType": "motion-graphics",
+      "visualDescription": "A myth-versus-reality visual. A weak-tool myth card is crossed out, and the real reason, a description changing slightly each time, is shown as two near-identical prompt blocks that produce two different faces. A small note about tool limits appears.",
+      "camera": {
+        "angle": "wide shot",
+        "movement": "slow push in"
+      },
+      "lighting": "Cyan and amber infographic glow on deep navy",
+      "environment": "Abstract dark infographic space with grid",
+      "characterReferences": [],
+      "animation": {
+        "type": "infographic",
+        "instructions": "The myth card strikes out, then the two prompt blocks slide in and a small diff highlight flashes on the changed words. Portraits swap with a morph.",
+        "pose": "split comparison"
+      },
+      "transition": "smooth-cinematic-cut",
+      "soundEffects": [
+        "Cross-out slash",
+        "Soft whoosh",
+        "Pop on the two prompt blocks"
+      ],
+      "musicMood": "Thoughtful, explanatory tech pulse",
+      "continuityNotes": "Keep the navy, cyan and amber infographic palette. No live-action Sheru here; the silhouettes are generic.",
+      "imagePrompt": "Split dark navy composition: on the left a crossed-out weak robot icon, on the right two nearly identical glowing prompt blocks with slightly different line lengths, each leading by an arrow to a small portrait silhouette with a different face shape, cyan and amber accents, clean modern infographic style, high contrast, no text, no logos",
+      "videoPrompt": "Infographic with crossed-out weak robot icon and two similar prompt blocks leading to different face silhouettes, slow push in, cyan and amber glow.",
+      "negativePrompt": "readable text, logos, watermark, low quality, clutter, distorted shapes, real person likeness",
+      "motion": {
+        "headline": "Description Badli, Chehra Badla",
+        "stats": [
+          {
+            "label": "Prompt versions",
+            "value": 2
+          },
+          {
+            "label": "Different faces",
+            "value": 2
+          }
+        ]
+      },
+      "subtitles": [
+        {
+          "text": "लोग सोचते हैं कि AI tool कमज़ोर है, इसलिए वीडियो बिगड़ता है।",
+          "start": 0,
+          "end": 6.45
+        },
+        {
+          "text": "एक बड़ी वजह: हर बार description थोड़ा बदलना। tool की limits भी हैं।",
+          "start": 6.45,
+          "end": 13.9
+        },
+        {
+          "text": "description बदलो, तो चेहरा बदल सकता है।",
+          "start": 13.9,
+          "end": 18.4
+        }
+      ]
+    },
+    {
+      "sceneId": "scene-008",
+      "lineRange": [
+        13,
+        13
+      ],
+      "duration": 11.75,
+      "narration": "character लाइन लॉक रखो, सिर्फ़ scene बदलो। शेरू भाई काफ़ी हद तक वही रहेगा। Free tier में रोज़ कुछ क्लिप बन सकती हैं।",
+      "subtitle": "character लाइन लॉक रखो, सिर्फ़ scene बदलो। शेरू भाई काफ़ी हद तक वही रहेगा। Free tier में रोज़ कुछ क्लिप बन सकती हैं।",
+      "visualType": "motion-graphics",
+      "visualDescription": "The locked character line sits at the center with a padlock while the scene line swaps between station, market and bridge icons. A small badge indicates free tier daily clips.",
+      "camera": {
+        "angle": "high angle",
+        "movement": "slow push in"
+      },
+      "lighting": "Amber lock glow with cyan card glow, high contrast",
+      "environment": "Abstract dark tech space with orbiting UI cards",
+      "characterReferences": [
+        "sheru"
+      ],
+      "animation": {
+        "type": "orbit",
+        "instructions": "Scene cards orbit and swap while the amber locked bar stays fixed. A badge pops in near the end.",
+        "pose": "orbiting cards"
+      },
+      "transition": "dissolve",
+      "soundEffects": [
+        "Lock click",
+        "Card swap whoosh",
+        "Soft chime"
+      ],
+      "musicMood": "Confident, resolving, uplifting",
+      "continuityNotes": "Amber is the locked character line, cyan is the scene lines, as in earlier UI scenes. The mustard-jacket Sheru portrait appears as a small icon inside the locked bar.",
+      "imagePrompt": "Dark navy infographic with a glowing amber locked text bar at the center with a padlock, and three cyan scene cards orbiting it showing a railway platform icon, a market stall icon and a bridge icon, plus a small daily-clips badge with a calendar icon, clean high contrast, no text, no logos",
+      "videoPrompt": "Locked amber bar at center with three cyan scene cards orbiting and swapping, slow push in, dark navy tech background.",
+      "negativePrompt": "readable text, logos, watermark, low quality, clutter, distorted shapes",
+      "motion": {
+        "headline": "Character Lock, Scene Badlo",
+        "stats": [
+          {
+            "label": "Character line (locked)",
+            "value": 1
+          },
+          {
+            "label": "Scene lines (swappable)",
+            "value": 3
+          }
+        ]
+      },
+      "subtitles": [
+        {
+          "text": "character लाइन लॉक रखो, सिर्फ़ scene बदलो। शेरू भाई काफ़ी हद तक वही रहेगा। Free tier में रोज़ कुछ क्लिप बन सकती हैं।",
+          "start": 0,
+          "end": 11.75
+        }
+      ]
+    },
+    {
+      "sceneId": "scene-009",
+      "lineRange": [
+        14,
+        15
+      ],
+      "duration": 10.73,
+      "narration": "स्टेशन, बाज़ार, पुल, लगभग वही शेरू भाई। और हाँ, यह जो क्लिप तुमने अभी देखा, वह",
+      "subtitle": "स्टेशन, बाज़ार, पुल, लगभग वही शेरू भाई। और हाँ, यह जो क्लिप तुमने अभी देखा, वह",
+      "visualType": "ai-image",
+      "visualDescription": "A final triptych of Sheru Bhai in three locations, a station, a market and a bridge, with the same face and outfit. It ends on a hero shot of the station as the narration reveals the clip they watched was made this way.",
+      "camera": {
+        "angle": "wide shot",
+        "movement": "pan right"
+      },
+      "lighting": "Warm golden hour light with teal shadows, high contrast",
+      "environment": "Busy Indian railway station concourse, with a market lane and an overbridge hinted in the background",
+      "characterReferences": [
+        "sheru"
+      ],
+      "animation": {
+        "type": "pan",
+        "instructions": "Slow pan right across three location variants cross-dissolving, ending on the station hero shot with a gentle push in.",
+        "pose": "walking toward camera"
+      },
+      "transition": "fade",
+      "soundEffects": [
+        "Station ambience",
+        "Soft whoosh between locations",
+        "Gentle outro chime"
+      ],
+      "musicMood": "Warm, triumphant, resolving outro",
+      "continuityNotes": "Sheru is identical across all three locations: same mustache, scar, mustard jacket and jeans. It returns to the golden hour palette of scene 1 to close the loop.",
+      "imagePrompt": "Vertical cinematic shot of a fictional Indian man about 40, broad sturdy build, square jaw, warm brown skin, short black hair, thick black handlebar mustache with upturned tips, small scar through the left eyebrow, mustard-yellow bomber jacket over white t-shirt, dark blue jeans, brown boots, walking through a busy Indian railway station concourse at golden hour, soft crowd bokeh behind him, warm amber and teal grade, 35mm lens, photoreal, no text",
+      "videoPrompt": "Mustached man in a mustard bomber jacket walking through a busy railway station at golden hour, camera pans right, then cross-dissolves to a market lane and an overbridge, same man in each.",
+      "negativePrompt": "distorted face, extra fingers, inconsistent character, text, watermark, logo, low quality, real person likeness",
+      "motion": {
+        "headline": "Station, Bazaar, Bridge: Same Sheru"
+      },
+      "subtitles": [
+        {
+          "text": "स्टेशन, बाज़ार, पुल, लगभग वही शेरू भाई।",
+          "start": 0,
+          "end": 5.73
+        },
+        {
+          "text": "और हाँ, यह जो क्लिप तुमने अभी देखा, वह",
+          "start": 5.73,
+          "end": 10.73
+        }
+      ]
+    }
+  ]
+}

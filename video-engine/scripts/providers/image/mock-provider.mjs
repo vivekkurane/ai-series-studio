@@ -9,6 +9,8 @@ const words = (s, from, to) => esc(String(s || "").split(/\s+/).slice(from, to).
 
 export class MockImageProvider extends ImageProvider {
   get name() { return "mock"; }
+  get isAI() { return false; }   // a placeholder, never presented as a generated image
+  get isMock() { return true; }
   async render(req) {
     const { width: w, height: h } = req;
     const base = backgroundSvg({ width: w, height: h, palette: req.palette, seed: req.seed ?? 0, grid: false }).replace("</svg>", "");

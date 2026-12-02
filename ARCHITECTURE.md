@@ -84,6 +84,7 @@ Video engine (`video-engine/scripts/`)
 - `providers/`: image and video provider interface, cache and usage ledger. Built in: mock and local (free).
 - `mascot.mjs`: extra Dhun poses from SVG files.
 - `lib/quality-manager.mjs`: validates storyboards before they reach the renderer.
+- Phase 2 (optional): `visual-production.mjs` (orchestrator), `visual-director.mjs`, `prompt-builder.mjs` (realistic and anime prompts), `character-manager.mjs` (persistent profiles), `asset-manager.mjs` (versioned assets and cache), `image-animation.mjs` (motion, parallax, particles), `image-quality.mjs`, `hardware.mjs`, and `providers/image/{provider-manager,local-sd-provider,cloud-provider}.mjs`.
 - `music-video.mjs`: audio clip to a reactive video (waveform, bars, dancing mascot).
 
 Studio

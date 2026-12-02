@@ -7,3 +7,4 @@ video-engine/node_modules/
 video-engine/src/scripts.json
 design/*.png
 .claude/
+video-engine/assets/generated/

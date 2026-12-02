@@ -1,0 +1,24 @@
+{
+  "characterId": "sheru",
+  "name": "Sheru Bhai",
+  "description": "Fictional Indian man, about 40 years old, broad sturdy build, square jaw, warm brown skin, short black hair with a slight side part, thick black handlebar mustache with upturned tips, deep brown eyes, a small scar through the left eyebrow. Confident, slightly gruff expression.",
+  "ageRange": "",
+  "visualStyle": "realistic",
+  "appearance": {
+    "features": "Fictional Indian man, about 40 years old, broad sturdy build, square jaw, warm brown skin, short black hair with a slight side part, thick black handlebar mustache with upturned tips, deep brown eyes, a small scar through the left eyebrow. Confident, slightly gruff expression.",
+    "clothing": "Mustard-yellow bomber jacket with a black zip over a plain white crew-neck t-shirt, dark blue jeans, brown leather boots, thin silver wristwatch on the left wrist."
+  },
+  "continuityRules": [
+    "Keep the same facial structure and proportions",
+    "Keep the same hairstyle",
+    "Keep the same clothing unless the story changes it"
+  ],
+  "referenceImages": [],
+  "appearanceHistory": [],
+  "episodes": [
+    "e02"
+  ],
+  "source": "storyboard",
+  "createdAt": "2026-12-02T14:20:08.375Z",
+  "updatedAt": "2026-12-02T14:20:08.379Z"
+}

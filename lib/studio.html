@@ -106,6 +106,17 @@ details summary{cursor:pointer;color:var(--accent2);font-size:13.5px;margin-top:
 .scenes{display:grid;gap:14px}
 .vt{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--lilac);color:#6d28d9;font-weight:700}
 .badge-sb{margin-left:8px;font-size:11.5px;padding:2px 10px;border-radius:999px;color:#6d28d9;background:var(--lilac);vertical-align:middle;font-weight:700}
+.nav a[data-p=visuals]::before{content:"🖼️"}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.gi{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:var(--shadow);display:grid;gap:6px;align-content:start}
+.gi img,.gi .ph{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:linear-gradient(160deg,#7c3aed,#f59e0b);display:block}
+.gi h4{margin:2px 0 0;font-size:14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;font-weight:700}
+.tag.ai{background:var(--okbg);color:var(--ok)}.tag.mock{background:var(--warnbg);color:var(--warn)}.tag.fb{background:var(--badbg);color:var(--bad)}.tag.cached{background:var(--infobg);color:var(--info)}
+.prov{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--panel2);margin-bottom:8px}
+.prov .dot{width:12px;height:12px;border-radius:50%;margin-top:5px;flex:none}.dot.on{background:#22c55e}.dot.off{background:#cbd5e1}
+.chr{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.chr .refs{display:flex;gap:6px;margin:6px 0}.chr .refs img{width:56px;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .page{display:none}.page.on{display:grid;gap:20px}
 @media(max-width:1000px){.app{grid-template-columns:1fr}aside{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.sc{grid-template-columns:1fr}}
 </style>
@@ -118,6 +129,7 @@ details summary{cursor:pointer;color:var(--accent2);font-size:13.5px;margin-top:
       <a data-p="overview" class="on">Overview</a>
       <a data-p="library">Video library <span class="n" id="n-lib">0</span></a>
       <a data-p="storyboard">Storyboard <span class="n" id="n-sb">0</span></a>
+      <a data-p="visuals">Visuals</a>
       <a data-p="approvals">Approvals <span class="n" id="n-app">0</span></a>
       <a data-p="schedule">Schedule</a>
       <a data-p="logs">Activity log</a>
@@ -169,6 +181,11 @@ details summary{cursor:pointer;color:var(--accent2);font-size:13.5px;margin-top:
       <!-- STORYBOARD -->
       <section class="page" id="p-storyboard">
         <div id="sb-body"></div>
+      </section>
+
+      <!-- VISUALS (Phase 2) -->
+      <section class="page" id="p-visuals">
+        <div id="vis-body"><div class="card empty">Loading…</div></div>
       </section>
 
       <!-- APPROVALS -->
@@ -227,8 +244,9 @@ const thumb = (v) => v.cover ? `<img class="thumb" src="${media(v.cover)}" alt="
 function show(p){
   document.querySelectorAll('.nav a[data-p]').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
   document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
-  $('title').textContent = {overview:'Overview',library:'Video library',storyboard:'Storyboard',approvals:'Approvals',schedule:'Schedule',logs:'Activity log',pipeline:'Pipeline'}[p];
+  $('title').textContent = {overview:'Overview',library:'Video library',storyboard:'Storyboard',visuals:'Visuals',approvals:'Approvals',schedule:'Schedule',logs:'Activity log',pipeline:'Pipeline'}[p];
   location.hash = p;
+  if (p === 'visuals') loadVisuals();
 }
 document.querySelectorAll('.nav a[data-p]').forEach(a=>a.onclick=()=>show(a.dataset.p));
 
@@ -390,6 +408,95 @@ function renderStoryboardPage(){
     <div class="scenes">${scenes}</div>`;
 }
 
+// ---------- Visuals (Phase 2) ----------
+let vis = null, visChars = [], visAssets = null, visEp = null, visLoading = false;
+const money = (n) => '$' + (n || 0).toFixed(n && n < 0.1 ? 3 : 2);
+const VERDICT = { suitable: ['s-live', 'Suitable'], marginal: ['s-awaiting', 'Marginal'], 'possible-slow': ['s-approved', 'Possible, slow'], no: ['s-backup', 'Not suitable'] };
+
+async function loadVisuals(){
+  if (visLoading) return; visLoading = true;
+  try {
+    const [st, ch] = await Promise.all([fetch('/api/visuals/status').then((r) => r.json()), fetch('/api/visuals/characters').then((r) => r.json()).catch(() => [])]);
+    vis = st; visChars = Array.isArray(ch) ? ch : [];
+    if (!visEp || !sbList.some((s) => s.episode === visEp)) visEp = sbList[0]?.episode || null;
+    visAssets = visEp ? await fetch('/api/visuals/assets?ep=' + encodeURIComponent(visEp)).then((r) => r.json()).catch(() => null) : null;
+  } catch (e) { vis = { error: String(e.message || e) }; }
+  visLoading = false; renderVisuals();
+}
+
+function renderVisuals(){
+  const v = vis;
+  if (!v) { $('vis-body').innerHTML = '<div class="card empty">Loading…</div>'; return; }
+  if (v.error) { $('vis-body').innerHTML = `<div class="card"><div class="a bad">${esc(v.error)}</div></div>`; return; }
+  const hw = v.hardware, sug = v.suitability;
+  const gpuLine = hw.gpu.nvidia ? `${esc(hw.gpu.name)}, ${(hw.gpu.vramMB / 1024).toFixed(1)} GB VRAM, driver ${esc(hw.gpu.driver || '?')}, CUDA ${esc(hw.gpu.cuda || 'not found')}` : `${esc(hw.gpu.name)} (no NVIDIA GPU detected)`;
+  const sel = v.selected.id ? `<div class="a ok">Images would be made with <b>${esc(v.selected.id)}</b>.</div>`
+    : `<div class="a warn">No image provider is available right now. Scenes would get a labelled procedural background, never a fake AI image.</div>`;
+  const statusCard = `<div class="card"><h2>Visual generation <span class="pill ${v.enabled ? 's-live' : 's-created'}">${v.enabled ? 'ON' : 'OFF'}</span></h2>
+    <p class="muted" style="margin-top:0">${v.enabled ? 'New storyboard videos get generated images, character references, quality checks and animated camera moves.' : 'Off: storyboard videos use the Phase 1 visuals. Turn it on to generate images for scenes that need them.'}</p>
+    ${kv([['Storyboard mode', v.storyboardEnabled ? 'on' : 'OFF (needed for this to apply)'], ['Style', v.style === 'auto' ? 'automatic (from the content type)' : v.style], ['Placeholder images', v.allowMock ? 'allowed (always labelled MOCK)' : 'not allowed'], ['Require real images', v.requireRealImages ? 'yes' : 'no']])}
+    <div class="btns" style="margin-top:12px"><button class="${v.enabled ? '' : 'primary'}" onclick="toggleVisuals(${!v.enabled})">${v.enabled ? 'Turn off' : 'Turn on'}</button></div></div>`;
+  const provCard = `<div class="card"><h2>Image providers</h2>${sel}
+    ${v.providers.map((p) => `<div class="prov"><span class="dot ${p.available ? 'on' : 'off'}"></span><div style="flex:1"><b>${esc(p.id)}</b> <span class="muted">${esc(p.info.model || '')}</span>
+      <div class="muted" style="font-size:12.5px">${p.available ? 'Available' : esc(p.reason)}</div>
+      ${p.info.sendsPromptsToThirdParty ? '<div class="muted" style="font-size:12px">Sends your prompts to a hosted service. Free adapters cost nothing; paid use is blocked unless you set a budget.</div>' : ''}</div>
+      <span class="pill ${p.info.isLocal ? 's-approved' : 's-scheduled'}">${p.info.isLocal ? 'on your machine' : 'hosted'}</span></div>`).join('')}
+    <p class="muted" style="font-size:12.5px;margin-bottom:0">Order: local first, then hosted, then placeholders only if allowed. Hosted spend limit: ${money(v.cloud.maxCostPerImageUSD)} per image, ${money(v.cloud.monthlyBudgetUSD)} per month (the hosted service is ${v.cloud.enabled ? 'ON' : 'OFF'}).</p></div>`;
+  const hwCard = `<div class="card"><h2>Your computer</h2>
+    ${kv([['Graphics', gpuLine], ['Memory', `${hw.ramTotalGB} GB total, ${hw.ramFreeGB} GB free now`], ['Disk', `${hw.diskFreeGB ?? '?'} GB free`], ['CPU', `${hw.cpu}`]])}
+    <div class="a ${sug.suitable ? 'ok' : 'warn'}" style="margin-top:10px">${esc(sug.summary)}</div>
+    <details><summary>Local model options (estimates, nothing is downloaded)</summary>
+      ${v.options.map((o) => `<div class="slot" style="align-items:flex-start;margin-top:8px"><div style="flex:1"><b style="font-size:14px;color:var(--ink);min-width:0">${esc(o.name)}</b><div class="muted" style="font-size:12px">${o.minVramGB ? o.minVramGB + ' GB VRAM, ' : ''}${o.minRamGB} GB RAM, about ${o.diskGB} GB disk${o.reasons.length ? ' · ' + esc(o.reasons.join('; ')) : ''}</div></div><span class="pill ${VERDICT[o.verdict][0]}">${VERDICT[o.verdict][1]}</span></div>`).join('')}</details></div>`;
+  const u = usage || { rows: [], months: {}, episodes: {} }, month = new Date().toISOString().slice(0, 7), m = (u.months || {})[month] || { calls: 0, estimatedCostUSD: 0, failures: 0 };
+  const costCard = `<div class="card"><h2>Cost and usage</h2>
+    ${kv([['This month', `${m.calls} generation(s), ${money(m.estimatedCostUSD)} estimated${m.failures ? `, ${m.failures} failed` : ''}`], ['All time', money(u.totalCostUSD || 0) + ' estimated']])}
+    ${Object.keys(u.episodes || {}).length ? `<table style="margin-top:8px"><thead><tr><th>Episode</th><th>Generations</th><th>Reused</th><th>Estimated cost</th></tr></thead><tbody>${Object.entries(u.episodes).map(([e, r]) => `<tr><td>${esc(e)}</td><td>${r.calls}</td><td>${r.cacheHits}</td><td>${money(r.estimatedCostUSD)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No per-episode usage yet.</p>'}
+    <p class="muted" style="font-size:12.5px;margin-bottom:0">Costs are estimates from each provider's price. Free providers show $0.00.</p></div>`;
+  const chrCard = `<div class="card"><h2>Characters (${visChars.length})</h2>${visChars.length ? `<div class="chr">${visChars.map((c) => `<div class="slot" style="display:block;margin:0">
+      <b style="font-size:16px;color:var(--ink)">${esc(c.name)}</b> <span class="muted">${esc(c.characterId)} · ${esc(c.visualStyle || '')}</span>
+      <div class="refs">${c.references.length ? c.references.slice(0, 6).map((r) => `<img title="${esc(r.role)} (${esc(r.style)})" src="${media(r.file)}">`).join('') : '<span class="muted" style="font-size:12.5px">No reference images yet</span>'}</div>
+      <div style="font-size:12.5px">${esc(c.description || '').slice(0, 220)}</div>
+      <div class="muted" style="font-size:12px;margin-top:4px">Episodes: ${esc((c.episodes || []).join(', ') || 'none')} · ${c.referenceImages.length} reference image(s)${(c.appearanceHistory || []).length ? ' · ' + c.appearanceHistory.length + ' recorded change(s)' : ''}</div></div>`).join('')}</div>`
+    : '<p class="muted">No characters yet. They are created from a storyboard the first time visual generation runs, and are reused in later episodes.</p>'}</div>`;
+
+  let gallery = '<div class="card"><h2>Generated images</h2><p class="muted">Make a storyboard first (Storyboard page), then run visual generation for it.</p></div>';
+  if (sbList.length) {
+    const a = visAssets, pick = `<select onchange="visEp=this.value;loadVisuals()">${sbList.map((s) => `<option value="${esc(s.episode)}" ${s.episode === visEp ? 'selected' : ''}>${esc(s.episode)} · ${esc(s.title || '')}</option>`).join('')}</select>`;
+    const rep = a?.report, busy = new Set(a?.regenerating || []);
+    const latest = (a?.assets || []).filter((x) => x.status === 'ready'), bySc = {}; latest.forEach((x) => (bySc[x.sceneId] = x));
+    const rows = (rep?.scenes || []).filter((s) => s.usesAI);
+    const cards = rows.map((s) => { const x = bySc[s.sceneId], q = s.quality || { errors: [], warnings: [] };
+      return `<div class="gi">${x?.processedFile ? `<img loading="lazy" src="${media(x.processedFile)}">` : '<div class="ph"></div>'}
+        <h4>${esc(s.sceneId)} ${x ? (x.fallback ? '<span class="tag fb">FALLBACK</span>' : x.mock ? '<span class="tag mock">MOCK</span>' : x.ai ? '<span class="tag ai">AI</span>' : '') : ''}${s.cached ? '<span class="tag cached">reused</span>' : ''}</h4>
+        <div class="muted" style="font-size:12px">${x ? `${esc(x.provider)} · ${esc(x.model || '')} · v${x.version} · ${money(x.estimatedCostUSD)}` : 'no image'} · motion: ${esc(s.motion?.name || '')}</div>
+        ${s.failure ? `<div class="a bad" style="padding:6px 10px;font-size:12px;font-weight:500">Failed: ${esc(s.failure)}</div>` : ''}
+        ${q.errors.map((e) => `<div class="a bad" style="padding:6px 10px;font-size:12px;font-weight:500">${esc(e)}</div>`).join('')}${q.warnings.slice(0, 2).map((w) => `<div class="muted" style="font-size:12px">⚠ ${esc(w)}</div>`).join('')}
+        ${(s.notes || []).slice(0, 2).map((n) => `<div class="muted" style="font-size:12px">${esc(n)}</div>`).join('')}
+        <details><summary>Prompt</summary><div class="pr">${esc(s.prompt || x?.prompt || '')}</div></details>
+        <button ${busy.has(s.sceneId) ? 'disabled' : ''} onclick="regenImage('${esc(visEp)}','${esc(s.sceneId)}')">${busy.has(s.sceneId) ? 'Regenerating…' : 'Regenerate image'}</button></div>`; }).join('');
+    const t = rep?.totals;
+    const hist = (a?.assets || []).slice().reverse().map((x) => `<tr><td>${esc(x.sceneId)}</td><td>v${x.version}</td><td><span class="pill ${x.status === 'ready' ? 's-live' : x.status === 'superseded' ? 's-backup' : 's-awaiting'}">${esc(x.status)}</span></td><td>${esc(x.provider)}${x.mock ? ' (mock)' : x.fallback ? ' (fallback)' : ''}</td><td>${fmtDate(x.createdAt)}</td><td>${money(x.estimatedCostUSD)}</td></tr>`).join('');
+    gallery = `<div class="card"><div class="toolbar"><h2 style="margin:0">Generated images</h2>${pick}${t ? `<span class="muted">${t.aiImages} AI · ${t.mockImages} mock · ${t.fallbacks} fallback · ${t.cached} reused · ${money(t.estimatedCostUSD)}</span>` : ''}</div>
+      ${rep ? (rep.quality?.ok === false ? `<div class="a bad">The quality check found problems: ${esc(rep.quality.errors.slice(0, 2).join(' · '))}</div>` : '<div class="a ok">The automatic checks passed. They catch broken or mismatched files; they do not judge how good the pictures look.</div>') : ''}
+      ${rows.length ? `<div class="gal" style="margin-top:12px">${cards}</div>` : `<p class="muted">No generated images for ${esc(visEp)} yet. Run: <code>node video-engine/scripts/visual-production.mjs ${esc(visEp)} --dry-run</code> to preview, or turn visual generation on and make a video.</p>`}
+      ${hist ? `<details><summary>Generation history (${a.assets.length})</summary><table style="margin-top:8px"><thead><tr><th>Scene</th><th>Version</th><th>Status</th><th>Provider</th><th>Created</th><th>Cost</th></tr></thead><tbody>${hist}</tbody></table></details>` : ''}</div>`;
+  }
+  $('vis-body').innerHTML = statusCard + `<div class="grid2">${provCard}${hwCard}</div>` + costCard + chrCard + gallery;
+}
+
+async function toggleVisuals(on){
+  if (!confirm(on ? 'Turn visual generation ON? Storyboard videos will generate images with the best available provider. Nothing is sent to a hosted service unless you have also turned that on in config.json.' : 'Turn visual generation OFF?')) return;
+  const j = await fetch('/api/config/visuals?enabled=' + on, { method: 'POST' }).then((r) => r.json());
+  if (j.error) alert(j.error);
+  await loadVisuals();
+}
+async function regenImage(ep, scene){
+  if (!confirm(`Make a new version of the image for ${scene} of ${ep}? The old version is kept. Only this scene is rebuilt.`)) return;
+  const j = await fetch(`/api/visuals/regenerate?ep=${encodeURIComponent(ep)}&scene=${encodeURIComponent(scene)}`, { method: 'POST' }).then((r) => r.json());
+  if (j.error) return alert(j.error);
+  for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 4000)); await loadVisuals(); if (!(visAssets?.regenerating || []).length) break; }
+}
+
 async function openSb(ep){
   sbOpen = ep; lastSbKey = '';
   sbDetail = await fetch('/api/storyboard?ep=' + encodeURIComponent(ep)).then((r) => r.json()).catch(() => null);
@@ -464,9 +571,10 @@ async function refresh(){
   renderFilters(); renderRows(); renderAttention(); renderRunCard(); renderChannel(); renderSbCard(); renderUsage(); renderOverview(); renderApprovals(); renderSchedule(); renderChrome();
   const key = JSON.stringify([sbOpen, sbList.length, sbDetail?.stamp, sbDetail?.regenerating, sbDetail?.validation?.valid]); // re-draw only when something changed, so the page does not jump
   if (key !== lastSbKey) { lastSbKey = key; renderStoryboardPage(); }
+  if (location.hash === '#visuals') loadVisuals();
 }
 $('q').addEventListener('input', renderRows);
-const start = (location.hash||'#overview').slice(1); show(['overview','library','storyboard','approvals','schedule','pipeline','logs'].includes(start)?start:'overview');
+const start = (location.hash||'#overview').slice(1); show(['overview','library','storyboard','visuals','approvals','schedule','pipeline','logs'].includes(start)?start:'overview');
 refresh(); setInterval(refresh, 15000);
 </script>
 </body>

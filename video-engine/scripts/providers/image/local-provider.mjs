@@ -22,6 +22,8 @@ export function backgroundSvg({ width, height, palette = ["#0e0a1e", "#2b1f5c", 
 
 export class LocalImageProvider extends ImageProvider {
   get name() { return "local"; }
+  get isAI() { return false; }   // procedural artwork
+  get isLocal() { return true; }
   async render(req) {
     const svg = backgroundSvg({ width: req.width, height: req.height, palette: req.palette, seed: req.seed ?? 0 });
     await sharp(Buffer.from(svg)).png().toFile(req.outFile);

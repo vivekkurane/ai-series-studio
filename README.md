@@ -133,6 +133,27 @@ node dev/storyboard-e2e.mjs e02 "AI Trends & Technology" --reuse   # re-render f
 node video-engine/scripts/visual-engine.mjs e02 --scene scene-003 --force   # regenerate one scene
 ```
 
+### Visual generation (Phase 2, optional, off by default)
+
+Turn on `visualGeneration.enabled` in `config.json` (storyboard mode must be on too) and scenes that need a picture get a **generated image** instead of a placeholder. A visual director decides the shot, lens, composition, lighting and motion for each scene from the storyboard; nothing in the story is invented.
+
+- **Two styles, one per episode:** *realistic cinematic* (photographic direction, lens, grade) or *anime* (character design, palette, cel shading). The style follows the content type, or set `visualGeneration.style`.
+- **Hybrid providers, in this order:** (1) a Stable Diffusion server you run yourself (AUTOMATIC1111 or Forge API), used only if it answers, the hardware can run it and the model is installed; (2) a free or low-cost hosted service, **off until you turn it on** (it sends prompts to a third party); (3) placeholder images, **only if `allowMock` is true** and always labelled MOCK. With none of these, a scene gets a labelled procedural background. Nothing is ever passed off as AI.
+- **Cost control:** hosted spend is blocked unless you set a monthly budget and a per-image limit; at most 2 retries; `maxConcurrent` limits parallel jobs; results are cached by prompt, size, seed, model and references.
+- **Characters** keep one identity across scenes and episodes (`video-engine/src/characters/`). Reference images are attached when a provider can use them. Text-to-image models cannot guarantee the same face twice, so the studio reports when a provider cannot use references.
+- **Assets** are versioned and never overwritten; a regeneration is a new version and the old one is kept. Originals and processed copies are stored separately, and cleanup is a dry run unless you apply it.
+- **Animation:** the camera move comes from the storyboard when it names one, otherwise from the scene's mood, and consecutive scenes do not repeat the same move. Effects include push, pull, pan, tilt, handheld, a 2.5D parallax, drifting particles, light leak and vignette.
+- **Quality checks** catch broken, blank, duplicate, mismatched-style or missing images. They do not judge how good a picture looks, so review the video before you approve it.
+
+```powershell
+node video-engine/scripts/hardware.mjs                              # what this machine can run (nothing is downloaded)
+node video-engine/scripts/visual-production.mjs e02 --dry-run       # the plan, the provider that would be used, the cost; generates nothing
+node video-engine/scripts/visual-production.mjs e02 --allow-mock --render          # placeholder images, for testing the whole flow
+node video-engine/scripts/visual-production.mjs e02 --scene scene-002 --regenerate --render   # a new version of one scene
+```
+
+**This machine** has an Intel integrated GPU and no NVIDIA GPU, so local image generation is not realistic here; the practical route is a hosted provider (after you turn it on) or running Stable Diffusion on a stronger machine.
+
 Add mascot poses by dropping an SVG (420x520) named after the pose into `video-engine/src/poses/`.
 
 ---

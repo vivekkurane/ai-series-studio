@@ -241,7 +241,19 @@ async function videoFromStoryboard(s) {
   const lineSeconds = readJSON(join(voiceDir, "timing.json"), { durations: [] }).durations;
   assertValid(checkStoryboard(sb, { episodeId: s.episode, lineCount: s.script.lines.length, lineSeconds, padSeconds: SB.PAD, tolerance: sbc.durationTolerance ?? 0.1, maxSeconds: sbc.maxSeconds ?? 120 }), "storyboard");
   s.note(`video: ${s.episode} building from the storyboard (${sb.scenes.length} scenes, providers: ${sbc.imageProvider || "mock"} / ${sbc.videoProvider || "mock"})...`);
-  const r = await VE.renderStoryboard({ storyboard: sb, slug: s.script.slug, voiceDir, outDir: join(P(), "out"), imageProvider: sbc.imageProvider || "mock", videoProvider: sbc.videoProvider || "mock", ledgerFile: join(DATA, "provider-usage.json") });
+  // Phase 2 (optional, config.visualGeneration.enabled): generated images, character references, quality checks and animated camera moves.
+  // A problem here stops this step with a clear message; it never quietly falls back to placeholder images.
+  let visuals = null;
+  const vg = cfg().visualGeneration;
+  if (vg?.enabled) {
+    const VP = await engine("visual-production.mjs");
+    visuals = await VP.prepareVisuals({ storyboard: sb, config: vg, ledgerFile: join(DATA, "provider-usage.json"), log: (m) => console.log(m) });
+    const t = visuals.report.totals;
+    s.visualReport = { style: visuals.style, ...t, qualityOk: visuals.report.quality?.ok ?? null, warnings: visuals.report.quality?.warnings?.length || 0 };
+    s.note(`visuals: ${visuals.style} style, ${t.aiImages} AI image(s), ${t.mockImages} placeholder, ${t.fallbacks} fallback, estimated $${t.estimatedCostUSD}`);
+    if (visuals.report.quality && !visuals.report.quality.ok) throw new Error("visual quality check failed: " + visuals.report.quality.errors.slice(0, 3).join("; "));
+  }
+  const r = await VE.renderStoryboard({ storyboard: sb, slug: s.script.slug, voiceDir, outDir: join(P(), "out"), imageProvider: sbc.imageProvider || "mock", videoProvider: sbc.videoProvider || "mock", ledgerFile: join(DATA, "provider-usage.json"), visuals });
   s.videoFile = r.videoFile; s.coverFile = r.coverFile; s.reviewFile = r.reviewFile;
   s.save();
   s.note(`video: ${s.episode} rendered from the storyboard, ${(statSync(s.videoFile).size / 1e6).toFixed(1)} MB`);

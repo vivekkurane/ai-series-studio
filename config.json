@@ -80,6 +80,24 @@
   "fallbackOnError": true
  },
 
+ "visualGeneration": {
+  "enabled": false,
+  "_enabled": "Phase 2. false = storyboard mode uses the Phase 1 visuals. true (needs storyboard.enabled too) = scenes get generated images, character references, quality checks and animated camera moves.",
+  "style": "auto",
+  "_style": "auto picks from the content type; or realistic / anime. One style per episode.",
+  "allowMock": false,
+  "_allowMock": "false = never use placeholder images. A scene with no available provider gets a clearly labelled procedural background instead.",
+  "requireRealImages": false,
+  "providerOrder": ["local-sd", "cloud"],
+  "maxConcurrent": 1,
+  "maxRetries": 0,
+  "local": { "enabled": false, "baseUrl": "http://127.0.0.1:7860", "model": "", "steps": 25, "forceLocal": false },
+  "cloud": { "enabled": false, "provider": "pollinations", "model": "", "monthlyBudgetUSD": 0, "maxCostPerImageUSD": 0 },
+  "_cloud": "Off until you turn it on. It sends prompts to a hosted service. Free adapters cost $0; anything that could cost money is blocked unless you set a budget here.",
+  "animation": { "particles": true, "parallax": true },
+  "characters": { "generateReferences": true, "views": ["front", "three-quarter"], "expressions": ["happy"] }
+ },
+
  "schedule": {
   "runTimes": ["05:00", "07:00", "15:00"],
   "_runTimes": "Each run makes one new video (20-40 min). Start early enough to finish before the publish slot. Used by: node agent.mjs schedule"

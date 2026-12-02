@@ -48,7 +48,7 @@ export function kenBurns(movement = "", frames = 90, kind = "") {
   return `scale=1620:2880,zoompan=z='${z}':x='${x}':y='${y}':d=1:s=${SIZE.w}x${SIZE.h}:fps=30`;
 }
 
-const fingerprint = (sc, names) => createHash("sha1").update(JSON.stringify({ sc, names, v: ENGINE_VERSION })).digest("hex").slice(0, 12);
+const fingerprint = (sc, names, extra = "") => createHash("sha1").update(JSON.stringify({ sc, names, v: ENGINE_VERSION, ...(extra ? { extra } : {}) })).digest("hex").slice(0, 12);
 
 // One scene's audio (its narration lines joined, with the same pause render.mjs uses). Needed for audio-reactive scenes.
 function sceneAudio(sc, voiceDir, lineSeconds, file) {
@@ -62,6 +62,8 @@ function sceneAudio(sc, voiceDir, lineSeconds, file) {
 }
 
 async function baseClip(sc, ctx) {
+  // Phase 2 hook (optional): the visual production step may supply the animated clip for scenes that use a generated image.
+  if (ctx.visuals?.baseClip) { const custom = await ctx.visuals.baseClip(sc, ctx); if (custom) return custom; }
   const { dir, d, direction, imageProvider, videoProvider, ledger, force, voiceDir, lineSeconds, assets } = ctx;
   const frames = Math.round(d * 30), out = join(dir, `${sc.sceneId}-base.mp4`);
   const palette = direction.palette;
@@ -146,13 +148,13 @@ function finishClip(sc, base, ctx) {
 }
 
 // Main entry. Returns the files it made. Existing scene clips are reused unless their storyboard entry or providers changed.
-export async function renderStoryboard({ storyboard, slug, voiceDir, outDir = OUT, imageProvider = "mock", videoProvider = "mock", ledgerFile, force = false, only = [], log = console.log }) {
+export async function renderStoryboard({ storyboard, slug, voiceDir, outDir = OUT, imageProvider = "mock", videoProvider = "mock", ledgerFile, force = false, only = [], log = console.log, visuals = null }) {
   const sb = storyboard, ep = sb.episodeId;
   const dir = storyboardDir(ep, outDir), scenesDir = join(dir, "scenes"), assetsDir = join(dir, "assets");
   mkdirSync(scenesDir, { recursive: true }); mkdirSync(assetsDir, { recursive: true });
 
   const direction = directionFor(sb.contentType);
-  const ctx0 = { storyboard: sb, direction, ledger: createLedger(ledgerFile || join(ROOT, "..", "data", "provider-usage.json")), force, voiceDir, assets: [],
+  const ctx0 = { storyboard: sb, direction, visuals, ledger: createLedger(ledgerFile || join(ROOT, "..", "data", "provider-usage.json")), force, voiceDir, assets: [],
     imageProvider: await getImageProvider(imageProvider), localProvider: await getImageProvider("local"), videoProvider: await getVideoProvider(videoProvider), seed: parseInt(createHash("sha1").update(ep).digest("hex").slice(0, 6), 16) };
   const names = [ctx0.imageProvider.name, ctx0.videoProvider.name];
 
@@ -162,7 +164,7 @@ export async function renderStoryboard({ storyboard, slug, voiceDir, outDir = OU
 
   const clips = [], report = [];
   for (const sc of sb.scenes) {
-    const sceneJson = join(scenesDir, `${sc.sceneId}.json`), clip = join(scenesDir, `${sc.sceneId}.mp4`), fpr = fingerprint(sc, names);
+    const sceneJson = join(scenesDir, `${sc.sceneId}.json`), clip = join(scenesDir, `${sc.sceneId}.mp4`), fpr = fingerprint(sc, names, visuals?.fingerprint?.(sc) || "");
     const wanted = !only.length || only.includes(sc.sceneId);
     const same = existsSync(clip) && existsSync(sceneJson) && JSON.parse(readFileSync(sceneJson, "utf8")).fingerprint === fpr;
     if (same && !(force && wanted) ) { clips.push(clip); report.push({ sceneId: sc.sceneId, reused: true }); continue; }
