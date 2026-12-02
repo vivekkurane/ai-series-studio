@@ -43,6 +43,7 @@ export async function checkEpisode({ plan, assets, style, requireRealImages = fa
     const r = await checkImageFile(file, { exact: !!a.processedFile });
     errors.push(...r.errors); warnings.push(...r.warnings);
     if (a.status === "failed") errors.push(`generation failed: ${a.error || "unknown error"}`);
+    for (const l of a.limitations || []) warnings.push(`provider limitation: ${l}`);
     if (a.mock) warnings.push("this is a placeholder (mock) image, not an AI-generated one");
     if (a.fallback) warnings.push("no image provider was available: a procedural background was used instead of an AI image");
     if ((a.mock || a.fallback) && requireRealImages) errors.push("real AI images are required (requireRealImages) but this scene has a placeholder");

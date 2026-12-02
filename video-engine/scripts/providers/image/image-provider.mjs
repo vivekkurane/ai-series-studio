@@ -18,6 +18,7 @@ export class ImageProvider {
   get supportsReferences() { return false; }  // true only if generateImageWithReference really conditions on the reference
   get nativeSize() { return null; }           // { width, height } the model renders natively, when it differs from the request
   get estimatedCostUSD() { return 0; }        // per image, 0 for free providers
+  get knownLimitations() { return []; }       // things every image from this provider has, reported with each result
 
   // req: { prompt, negativePrompt, width, height, seed, style, palette, label, outFile }  -> must write req.outFile (PNG)
   async render() { throw new Error(`${this.name}: render() not implemented`); }
@@ -46,7 +47,7 @@ export class ImageProvider {
     const v = this.validateRequest(req);
     const base = { provider: this.name, model: this.model, isAI: this.isAI, isMock: this.isMock, file: req.outFile, generatedAt: started,
       settings: { width: req.width, height: req.height, seed: req.seed ?? 0, style: req.style || "", steps: req.steps, nativeSize: this.nativeSize },
-      referenceAssetIds: req.referenceAssetIds || [], estimatedCostUSD: this.estimateCost(req), limitations: [] };
+      referenceAssetIds: req.referenceAssetIds || [], estimatedCostUSD: this.estimateCost(req), limitations: [...this.knownLimitations] };
     if (!v.valid) return { ...base, ok: false, status: "failed", error: v.errors.join("; ") };
     const refs = (req.referenceFiles || []).filter(Boolean);
     try {

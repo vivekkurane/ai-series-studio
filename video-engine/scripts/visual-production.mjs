@@ -50,7 +50,8 @@ export async function prepareVisuals({ storyboard, config = {}, engineRoot = ENG
     if (cfg.characters.generateReferences && characters.needsReferences(id, style)) {
       const requests = characters.referenceRequests(id, style, { views: cfg.characters.views, expressions: cfg.characters.expressions });
       const sel = await manager.select({ req: { ...size, prompt: requests[0]?.prompt } });
-      if (!sel.provider || !sel.provider.isAI) entry.note = sel.provider ? "only placeholder images are available, so no reference sheet was made" : "no AI image provider is available, so no reference sheet was made";
+      if (sel.provider?.isAI && !sel.provider.supportsReferences) entry.note = `${sel.id} cannot use reference images, so no reference sheet was made (the character is described in each prompt instead)`;
+      else if (!sel.provider || !sel.provider.isAI) entry.note = sel.provider ? "only placeholder images are available, so no reference sheet was made" : "no AI image provider is available, so no reference sheet was made";
       else if (dryRun) entry.note = `would generate ${requests.length} reference images with ${sel.id}`;
       else {
         let first = null;
@@ -82,10 +83,18 @@ export async function prepareVisuals({ storyboard, config = {}, engineRoot = ENG
     if (!sc.usesAI) { row.note = "drawn by the standard renderer"; continue; }
     const target = only.length ? only.includes(sc.sceneId) : true;
     const force = regenerate && target;
+    if (!target) { // not selected for this run: reuse its newest image if it has one, generate nothing
+      const existing = assets.list({ episodeId: ep, sceneId: sc.sceneId, role: "scene-image", status: "ready" }).at(-1);
+      if (existing && !dryRun) {
+        const a = await assets.processToFrame(existing.assetId, size); byScene[sc.sceneId] = a;
+        Object.assign(row, { assetId: a.assetId, provider: a.provider, model: a.model, ai: !!a.ai, mock: !!a.mock, fallback: !!a.fallback, version: a.version, estimatedCostUSD: 0, cached: true, prompt: a.prompt });
+      } else row.note = "not selected for this run, nothing generated";
+      continue;
+    }
     const baseReq = { sceneId: sc.sceneId, prompt: sc.prompt, negativePrompt: sc.negativePrompt, ...size, style, label: sc.sceneId };
     const sel = await manager.select({ needReference: sc.referenceAssets.length > 0, req: baseReq });
     row.selection = { chosen: sel.id, reason: sel.reason, skipped: sel.skipped };
-    if (sel.referenceLimited) row.notes.push("this provider cannot use reference images: the character is described in the prompt only");
+    if (sel.referenceLimited || (sel.provider && sc.characters.length && !sel.provider.supportsReferences)) row.notes.push("characters appear here, but this provider cannot use reference images: they are described in the prompt only, so their look may vary between scenes");
     const refFiles = sc.referenceAssets.map((r) => assets.get(r.assetId)?.file).filter(Boolean);
     const refIds = sc.referenceAssets.map((r) => r.assetId);
     const previous = assets.list({ episodeId: ep, sceneId: sc.sceneId, role: "scene-image", status: "ready" }).at(-1) || null;
@@ -168,6 +177,8 @@ if (process.argv[1] && process.argv[1].replace(/\\/g, "/").endsWith("visual-prod
   const cfgFile = join(ROOT, "..", "config.json");
   const vg = existsSync(cfgFile) ? JSON.parse(readFileSync(cfgFile, "utf8")).visualGeneration || {} : {};
   if (has("--allow-mock")) vg.allowMock = true;
+  if (has("--cloud")) vg.cloud = { ...vg.cloud, enabled: true }; // this run only; config.json is not changed
+  if (has("--no-references")) vg.characters = { ...vg.characters, generateReferences: false };
   const { loadStoryboard, storyboardFile } = await import("./storyboard.mjs");
   const sb = loadStoryboard(storyboardFile(ep));
   const v = await prepareVisuals({ storyboard: sb, config: vg, style: opt("--style"), only: opt("--scene") ? [opt("--scene")] : [], regenerate: has("--regenerate"), dryRun: has("--dry-run"), log: console.log });
@@ -175,9 +186,21 @@ if (process.argv[1] && process.argv[1].replace(/\\/g, "/").endsWith("visual-prod
   console.log(`\nEpisode ${r.episodeId}, style: ${r.style}${r.dryRun ? " (dry run: nothing was generated)" : ""}`);
   r.providers.forEach((p) => console.log(`  provider ${p.id}: ${p.available ? "available" : "not available: " + p.reason}`));
   for (const s of r.scenes) console.log(`  ${s.sceneId}  ${s.usesAI ? `${(s.provider || s.selection?.chosen || "no provider").padEnd(9)} ${s.fallback ? "FALLBACK" : s.mock ? "MOCK" : s.ai ? "AI" : ""} ${s.cached ? "(cached)" : ""} motion ${s.motion?.name} + ${(s.motion?.overlays || []).join(", ") || "none"}${s.dryRun ? " | " + s.dryRun : ""}` : "standard renderer"}`);
+  r.scenes.filter((s) => s.failure).forEach((s) => console.log(`  FAILED ${s.sceneId}: ${s.failure}`));
   console.log("totals:", JSON.stringify(r.totals));
   [...r.warnings, ...(r.quality?.warnings || [])].forEach((w) => console.log("  warning:", w));
   (r.quality?.errors || []).forEach((e) => console.log("  ERROR:", e));
+  if (has("--preview") && !has("--dry-run") && opt("--scene")) { // a short animated clip of just that scene, saved next to the images
+    const { animateImage } = await import("./image-animation.mjs");
+    const sc = sb.scenes.find((s) => s.sceneId === opt("--scene")), vs = v.plan.scenes.find((s) => s.sceneId === opt("--scene"));
+    const asset = v.assets.list({ episodeId: ep, sceneId: opt("--scene"), role: "scene-image", status: "ready" }).at(-1);
+    if (asset?.processedFile && vs?.motion) {
+      mkdirSync(join(v.assets.root, "previews"), { recursive: true });
+      const out = join(v.assets.root, "previews", `${ep}-${sc.sceneId}-v${asset.version}.mp4`);
+      await animateImage({ imageFile: asset.processedFile, duration: Math.min(sc.duration, 6), motion: vs.motion, outFile: out, style: v.style, cacheDir: join(v.assets.root, "cache", "overlays") });
+      console.log("preview clip:", out); console.log("image:", asset.processedFile);
+    }
+  }
   if (has("--render") && !has("--dry-run")) {
     const { renderStoryboard } = await import("./visual-engine.mjs");
     const { readScript } = await import("./lib.mjs");

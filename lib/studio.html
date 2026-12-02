@@ -202,7 +202,14 @@ details summary{cursor:pointer;color:var(--accent2);font-size:13.5px;margin-top:
 
       <!-- SCHEDULE -->
       <section class="page" id="p-schedule">
-        <div class="card"><h2>Publish slots (local time)</h2><div id="slots"></div></div>
+        <div class="card"><h2>Publish slots (local time)</h2><div id="slots"></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">
+            <input type="time" id="slot-new" aria-label="New slot time">
+            <button onclick="addSlot()">Add slot</button>
+            <button class="primary" id="slot-save" onclick="saveSlots()" disabled>Save slots</button>
+            <span class="muted" id="slot-msg" style="font-size:12.5px"></span>
+          </div>
+          <p class="muted" style="font-size:12.5px;margin:10px 0 0">One video goes public per slot, earliest free first. Changes apply to videos scheduled from now on; videos already scheduled keep their time.</p></div>
         <div class="card"><h2>Upcoming uploads</h2><div id="upcoming"></div></div>
       </section>
 
@@ -300,8 +307,22 @@ function renderApprovals(){
     </div>`).join('') || '<div class="empty">Nothing is waiting for approval.</div>';
 }
 
+let slotEdit = null; // working copy of the slots while editing
+function renderSlots(){
+  const list = slotEdit || lib.postTimes || [];
+  $('slots').innerHTML = list.map((t,i)=>`<div class="slot"><input type="time" value="${esc(t)}" aria-label="Slot ${i+1} time" onchange="editSlot(${i},this.value)"><span class="muted" style="flex:1">daily slot</span><button onclick="removeSlot(${i})" ${list.length<2?'disabled title="Keep at least one slot"':''}>Remove</button></div>`).join('');
+  $('slot-save').disabled = !slotEdit;
+}
+function editSlot(i,v){ slotEdit = [...(slotEdit||lib.postTimes)]; if(v) slotEdit[i]=v; renderSlots(); }
+function removeSlot(i){ slotEdit = [...(slotEdit||lib.postTimes)]; slotEdit.splice(i,1); renderSlots(); }
+function addSlot(){ const v = $('slot-new').value; if(!v){ $('slot-msg').textContent='Pick a time first.'; return; } slotEdit = [...(slotEdit||lib.postTimes), v]; $('slot-new').value=''; $('slot-msg').textContent=''; renderSlots(); }
+async function saveSlots(){
+  const r = await fetch('/api/config/slots',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({postTimes:slotEdit})}); const j = await r.json();
+  if(!r.ok){ $('slot-msg').textContent = j.error || 'Could not save.'; return; }
+  slotEdit = null; $('slot-msg').textContent = 'Saved.'; await refresh();
+}
 function renderSchedule(){
-  $('slots').innerHTML = (lib.postTimes||[]).map(t=>`<div class="slot"><b>${esc(t)}</b><span class="muted">one video per slot, earliest free first</span></div>`).join('');
+  if(!slotEdit) renderSlots();
   const up = lib.videos.filter(v=>v.status==='scheduled').sort((a,b)=>new Date(a.publishAt)-new Date(b.publishAt));
   $('upcoming').innerHTML = up.map(v=>`<div class="slot">${thumb(v)}<div style="flex:1"><b>${esc(v.title)}</b><div class="muted" style="font-size:12px">goes public ${fmtDate(v.publishAt)} · private until then</div></div><a href="${v.youtubeUrl}" target="_blank">Open</a></div>`).join('') || '<div class="empty">No scheduled uploads.</div>';
 }
